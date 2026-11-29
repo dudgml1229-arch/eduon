@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduON | AI 강사 업무 도우미</title>
+<meta name="description" content="강의 정보를 한 번 입력하면 강의계획서부터 PPT 내용, 실습자료, 출강 준비, 수업 운영 자료까지 한 번에 만들어 주는 AI 강사 업무 도우미.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 바로가기</a>
+
+<!-- ===== 상단 자막바 ===== -->
+<header class="appbar" aria-label="EduON 상단 정보">
+  <button class="menu-toggle" type="button" id="menuToggle" aria-controls="sidebar" aria-expanded="false">
+    <span class="menu-toggle-label">메뉴</span>
+    <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>
+
+  <a class="brand" href="#/home" aria-label="EduON 홈으로 이동">
+    <span class="brand-logo-box">
+      <img class="brand-logo" src="images/logo-eduon.png"
+           alt="EduON 로고" width="1024" height="1024" decoding="async">
+    </span>
+    <span class="brand-text">
+      <strong>EduON</strong>
+      <span class="brand-divider" aria-hidden="true">│</span>
+      <small>AI 강사 업무 도우미</small>
+    </span>
+  </a>
+
+  <p class="appbar-org">AI&amp;디지털콘텐츠연구소</p>
+</header>
+
+<div class="app-shell">
+  <div class="scrim" id="scrim" hidden></div>
+
+  <!-- 왼쪽 세로 메뉴 -->
+  <aside class="sidebar" id="sidebar" aria-label="EduON 주요 메뉴">
+    <nav class="nav" aria-label="업무 단계">
+      <button class="nav-item" type="button" data-view="plan">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 3h7l4 4v14H7z"></path><path d="M14 3v4h4"></path>
+            <path d="M10 12h5M10 16h5M10 8h1.5"></path>
+          </svg>
+        </span>
+        <span class="nav-text">강의안·계획서 만들기</span>
+      </button>
+
+      <button class="nav-item" type="button" data-view="ppt">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3.5" width="18" height="12" rx="2"></rect>
+            <path d="M12 15.5V20M8.5 20h7"></path>
+            <path d="M7.5 12l3-3.2 2.2 2.2L16.5 7"></path>
+          </svg>
+        </span>
+        <span class="nav-text">PPT 내용 만들기</span>
+      </button>
+
+      <button class="nav-item" type="button" data-view="practice">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5h6.5M4 12h6.5M4 18.5h6.5"></path>
+            <path d="M14.5 6.5l2 2 4-4.5"></path>
+            <path d="M14.5 13l2 2 4-4.5"></path>
+            <path d="M14.5 19l2 2 4-4.5"></path>
+          </svg>
+        </span>
+        <span class="nav-text">실습자료 만들기</span>
+      </button>
+
+      <button class="nav-item" type="button" data-view="outreach">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 21V6a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v15"></path>
+            <path d="M15 10h4a1 1 0 0 1 1 1v10"></path>
+            <path d="M2.5 21h19"></path>
+            <path d="M7.5 9h3M7.5 13h3M7.5 17h3"></path>
+          </svg>
+        </span>
+        <span class="nav-text">기관 출강 준비</span>
+      </button>
+
+      <button class="nav-item" type="button" data-view="operation">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9.5V13l2.5 1.6"></path>
+            <path d="M9 2.5h6"></path>
+          </svg>
+        </span>
+        <span class="nav-text">수업 운영하기</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <p>입력한 내용은 이 브라우저에만 저장됩니다.</p>
+    </div>
+  </aside>
+
+  <main id="main" class="main">
+
+    <!-- ===== 첫 화면(홈) ===== -->
+    <section class="view" id="view-home" aria-labelledby="home-title">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="hero-badge">강사 1인을 위한 업무 자동화</p>
+          <h1 id="home-title">EduON</h1>
+          <p class="hero-sub">AI 강사 업무 도우미</p>
+          <p class="hero-lead">강의 정보를 한 번 입력하고, 강의계획서부터 실습자료까지 만들어 보세요.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" type="button" id="startExample">예시로 시작하기</button>
+            <a class="btn btn-ghost btn-lg" href="#plan">직접 입력하기</a>
+          </div>
+          <ul class="hero-points">
+            <li>대상·시간·주제만 입력</li>
+            <li>진행표 시간 자동 배분</li>
+            <li>PPT·실습자료까지 연결</li>
+          </ul>
+        </div>
+
+        <figure class="hero-media">
+          <img src="images/hero-instructor.jpg"
+               alt="밝은 강의실에서 40대 한국인 AI 강사가 노트북 화면과 강의 메모를 보며 수업을 준비하는 모습"
+               width="2048" height="1152" fetchpriority="high" decoding="async">
+        </figure>
+      </div>
+
+      <div class="home-steps">
+        <article class="step-card">
+          <span class="step-no">1</span>
+          <h2>강의 정보 입력</h2>
+          <p>대상, 인원, 수업 시간, 주제를 한 번만 적습니다.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-no">2</span>
+          <h2>초안 자동 생성</h2>
+          <p>강의계획서와 시간 진행표가 바로 나옵니다.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-no">3</span>
+          <h2>수정하고 저장</h2>
+          <p>현장에 맞게 고치고 복사해 기관에 보냅니다.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== 1. 강의안·계획서 만들기 ===== -->
+    <section class="view view-work" id="view-plan" aria-labelledby="plan-title" hidden>
+      <header class="work-head">
+        <p class="work-kicker">1단계 · 강의 설계</p>
+        <h2 id="plan-title">강의안·계획서 만들기</h2>
+        <p class="work-desc">대상과 시간, 주제를 넣으면 강의계획서와 시간 진행표가 한 번에 만들어집니다. 진행표 합계는 입력한 수업 시간과 자동으로 맞춰집니다.</p>
+      </header>
+
+      <div class="work-grid">
+        <form class="card form-card" data-form="plan" novalidate>
+          <div class="form-row">
+            <label for="plan-audience">교육 대상과 인원</label>
+            <input id="plan-audience" name="audience" type="text" autocomplete="off" placeholder="예: 복지관 시니어 초보 15명">
+          </div>
+
+          <div class="form-row form-row-split">
+            <div>
+              <label for="plan-minutes">수업 시간(분)</label>
+              <input id="plan-minutes" name="minutes" type="number" inputmode="numeric" min="10" max="480" step="5" placeholder="90">
+            </div>
+            <div>
+              <label for="plan-level">난이도</label>
+              <select id="plan-level" name="level">
+                <option value="입문">입문 (처음 접함)</option>
+                <option value="초급" selected>초급</option>
+                <option value="중급">중급</option>
+                <option value="고급">고급</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="plan-topic">수업 주제</label>
+            <input id="plan-topic" name="topic" type="text" autocomplete="off" placeholder="예: 스마트폰으로 1분 여행 영상 만들기">
+          </div>
+
+          <div class="form-row">
+            <label for="plan-goals">꼭 담고 싶은 내용 <span class="opt">선택</span></label>
+            <textarea id="plan-goals" name="goals" rows="3" placeholder="예: 스마트폰 기본 조작부터 시작해 여행 사진 5장으로 1분 영상 완성하기"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-example="plan">예시 불러오기</button>
+            <button class="btn btn-primary" type="submit">초안 만들기</button>
+          </div>
+          <p class="form-note">외부로 전송되지 않고, 이 브라우저에만 임시 저장됩니다.</p>
+        </form>
+
+        <div class="result-panel">
+          <div class="result-body" data-result="plan" aria-live="polite">
+            <div class="result-empty">
+              <strong>아직 초안이 없습니다.</strong>
+              <p>예시 불러오기로 시작해 보거나, 왼쪽 입력칸을 채우고 <b>초안 만들기</b>를 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 2. PPT 내용 만들기 ===== -->
+    <section class="view view-work" id="view-ppt" aria-labelledby="ppt-title" hidden>
+      <header class="work-head">
+        <p class="work-kicker">2단계 · 슬라이드 설계</p>
+        <h2 id="ppt-title">PPT 내용 만들기</h2>
+        <p class="work-desc">주제와 슬라이드 수를 정하면 슬라이드별 제목과 말할 내용이 정리됩니다. 그대로 복사해 파워포인트에 붙여 넣으세요.</p>
+      </header>
+
+      <div class="work-grid">
+        <form class="card form-card" data-form="ppt" novalidate>
+          <div class="form-row">
+            <label for="ppt-topic">수업 주제</label>
+            <input id="ppt-topic" name="topic" type="text" autocomplete="off" placeholder="예: 스마트폰으로 1분 여행 영상 만들기">
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="ppt-audience">교육 대상</label>
+              <input id="ppt-audience" name="audience" type="text" autocomplete="off" placeholder="예: 복지관 시니어 초보">
+            </div>
+            <div>
+              <label for="ppt-slides">슬라이드 수</label>
+              <input id="ppt-slides" name="slides" type="number" inputmode="numeric" min="5" max="30" step="1" placeholder="10">
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="ppt-keywords">핵심 키워드 <span class="opt">선택</span></label>
+            <input id="ppt-keywords" name="keywords" type="text" autocomplete="off" placeholder="예: 사진 고르기, 자막, 음악 넣기">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-example="ppt">예시 불러오기</button>
+            <button class="btn btn-primary" type="submit">초안 만들기</button>
+          </div>
+          <p class="form-note">외부로 전송되지 않고, 이 브라우저에만 임시 저장됩니다.</p>
+        </form>
+
+        <div class="result-panel">
+          <div class="result-body" data-result="ppt" aria-live="polite">
+            <div class="result-empty">
+              <strong>아직 초안이 없습니다.</strong>
+              <p>예시 불러오기로 시작해 보거나, 입력칸을 채우고 <b>초안 만들기</b>를 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 3. 실습자료 만들기 ===== -->
+    <section class="view view-work" id="view-practice" aria-labelledby="practice-title" hidden>
+      <header class="work-head">
+        <p class="work-kicker">3단계 · 따라 하기 자료</p>
+        <h2 id="practice-title">실습자료 만들기</h2>
+        <p class="work-desc">수강생이 손으로 따라 할 수 있도록 단계별 실습 안내와 확인 체크리스트를 만들어 드립니다.</p>
+      </header>
+
+      <div class="work-grid">
+        <form class="card form-card" data-form="practice" novalidate>
+          <div class="form-row">
+            <label for="practice-topic">실습 주제</label>
+            <input id="practice-topic" name="topic" type="text" autocomplete="off" placeholder="예: 스마트폰으로 1분 여행 영상 만들기">
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="practice-audience">교육 대상</label>
+              <input id="practice-audience" name="audience" type="text" autocomplete="off" placeholder="예: 복지관 시니어 초보 15명">
+            </div>
+            <div>
+              <label for="practice-steps">실습 단계 수</label>
+              <input id="practice-steps" name="steps" type="number" inputmode="numeric" min="3" max="12" step="1" placeholder="6">
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="practice-device">사용 기기·앱 <span class="opt">선택</span></label>
+            <input id="practice-device" name="device" type="text" autocomplete="off" placeholder="예: 갤럭시 스마트폰, 무료 편집 앱">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-example="practice">예시 불러오기</button>
+            <button class="btn btn-primary" type="submit">초안 만들기</button>
+          </div>
+          <p class="form-note">외부로 전송되지 않고, 이 브라우저에만 임시 저장됩니다.</p>
+        </form>
+
+        <div class="result-panel">
+          <div class="result-body" data-result="practice" aria-live="polite">
+            <div class="result-empty">
+              <strong>아직 초안이 없습니다.</strong>
+              <p>예시 불러오기로 시작해 보거나, 입력칸을 채우고 <b>초안 만들기</b>를 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. 기관 출강 준비 ===== -->
+    <section class="view view-work" id="view-outreach" aria-labelledby="outreach-title" hidden>
+      <header class="work-head">
+        <p class="work-kicker">4단계 · 출강 실무</p>
+        <h2 id="outreach-title">기관 출강 준비</h2>
+        <p class="work-desc">출강 일정과 기관 정보를 넣으면 준비 체크리스트와 담당자 안내 메일 초안이 만들어집니다.</p>
+      </header>
+
+      <div class="work-grid">
+        <form class="card form-card" data-form="outreach" novalidate>
+          <div class="form-row">
+            <label for="outreach-org">기관명</label>
+            <input id="outreach-org" name="org" type="text" autocomplete="off" placeholder="예: 노원구 시니어복지관">
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="outreach-date">출강 일시</label>
+              <input id="outreach-date" name="date" type="text" autocomplete="off" placeholder="예: 12월 15일(월) 10:00~11:30">
+            </div>
+            <div>
+              <label for="outreach-people">인원</label>
+              <input id="outreach-people" name="people" type="number" inputmode="numeric" min="1" max="300" step="1" placeholder="15">
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="outreach-topic">수업 주제</label>
+            <input id="outreach-topic" name="topic" type="text" autocomplete="off" placeholder="예: 스마트폰으로 1분 여행 영상 만들기">
+          </div>
+          <div class="form-row">
+            <label for="outreach-request">기관 요청사항 <span class="opt">선택</span></label>
+            <textarea id="outreach-request" name="request" rows="3" placeholder="예: 와이파이 제공 가능, 빔프로젝터 있음, 참가자 절반은 스마트폰이 처음"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-example="outreach">예시 불러오기</button>
+            <button class="btn btn-primary" type="submit">초안 만들기</button>
+          </div>
+          <p class="form-note">외부로 전송되지 않고, 이 브라우저에만 임시 저장됩니다.</p>
+        </form>
+
+        <div class="result-panel">
+          <div class="result-body" data-result="outreach" aria-live="polite">
+            <div class="result-empty">
+              <strong>아직 초안이 없습니다.</strong>
+              <p>예시 불러오기로 시작해 보거나, 입력칸을 채우고 <b>초안 만들기</b>를 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 5. 수업 운영하기 ===== -->
+    <section class="view view-work" id="view-operation" aria-labelledby="operation-title" hidden>
+      <header class="work-head">
+        <p class="work-kicker">5단계 · 현장 운영</p>
+        <h2 id="operation-title">수업 운영하기</h2>
+        <p class="work-desc">수업 당일 쓸 시간 운영표, 출석 체크표, 만족도 설문 문항을 만들어 드립니다.</p>
+      </header>
+
+      <div class="work-grid">
+        <form class="card form-card" data-form="operation" novalidate>
+          <div class="form-row">
+            <label for="operation-topic">수업명</label>
+            <input id="operation-topic" name="topic" type="text" autocomplete="off" placeholder="예: 스마트폰으로 1분 여행 영상 만들기">
+          </div>
+          <div class="form-row form-row-split">
+            <div>
+              <label for="operation-people">참여 인원</label>
+              <input id="operation-people" name="people" type="number" inputmode="numeric" min="1" max="300" step="1" placeholder="15">
+            </div>
+            <div>
+              <label for="operation-minutes">수업 시간(분)</label>
+              <input id="operation-minutes" name="minutes" type="number" inputmode="numeric" min="10" max="480" step="5" placeholder="90">
+            </div>
+          </div>
+          <div class="form-row">
+            <label for="operation-helper">보조강사·도우미 <span class="opt">선택</span></label>
+            <input id="operation-helper" name="helper" type="text" autocomplete="off" placeholder="예: 보조강사 1명, 기관 직원 1명">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" data-example="operation">예시 불러오기</button>
+            <button class="btn btn-primary" type="submit">초안 만들기</button>
+          </div>
+          <p class="form-note">외부로 전송되지 않고, 이 브라우저에만 임시 저장됩니다.</p>
+        </form>
+
+        <div class="result-panel">
+          <div class="result-body" data-result="operation" aria-live="polite">
+            <div class="result-empty">
+              <strong>아직 초안이 없습니다.</strong>
+              <p>예시 불러오기로 시작해 보거나, 입력칸을 채우고 <b>초안 만들기</b>를 눌러 주세요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <p>EduON · AI 강사 업무 도우미 — 초안은 강사님이 다듬어 완성하는 출발점입니다.</p>
+    </footer>
+  </main>
+</div>
+
+<script src="js/app.js"></script>
+<script src="https://www.genspark.ai/sandbox_inspect.js"></script><script src="https://www.genspark.ai/preview_badge.js" data-gs-lang="ko" defer></script></body>
+</html>
