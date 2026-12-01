@@ -301,6 +301,57 @@ button{font-family:inherit}
 .private-text{margin:9px 0 0;font-size:13px;line-height:1.75;color:#8A756C}
 .private-note{margin:14px 0 0;font-size:11.5px;color:#B3A399;letter-spacing:.01em}
 
+/* ---- private room · 비밀번호 잠금 ---- */
+.lock-gate{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:clamp(26px,5.4vw,40px) clamp(16px,3.6vw,26px);
+  border-radius:20px;
+  background:linear-gradient(160deg,#FFFCFA 0%,#FBF4EC 100%);
+  border:1px dashed #E4D2C4;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), var(--shadow-s);
+}
+.lock-gate[hidden]{display:none}
+.room-content[hidden]{display:none}
+.lock-form{
+  display:flex;flex-direction:column;align-items:stretch;gap:9px;
+  width:100%;max-width:292px;margin:20px 0 0;text-align:left;
+}
+.lock-label{display:block;font-size:11px;font-weight:700;letter-spacing:.02em;color:#9A8478;margin:0 0 6px 2px}
+.lock-input{
+  width:100%;padding:12px 14px;border-radius:13px;
+  font-family:inherit;font-size:16px;line-height:1.4;
+  border:1px solid #E8D6C8;background:#fff;color:var(--ink);
+  letter-spacing:.12em;outline:none;
+  transition:border-color .18s, box-shadow .18s;
+}
+.lock-input::placeholder{letter-spacing:0;color:#C0AFA5}
+.lock-input:focus{border-color:#CDB79F;box-shadow:0 0 0 4px rgba(194,161,113,.13)}
+.lock-msg{
+  margin:0;padding:8px 11px;border-radius:11px;
+  font-size:11.5px;line-height:1.5;color:#B05E5E;
+  background:#FBEDEA;border:1px solid #F3DCD6;
+}
+.lock-msg[hidden]{display:none}
+.lock-keep{display:flex;align-items:center;gap:8px;font-size:12px;color:#7C6A62;cursor:pointer;margin:3px 0 1px 2px;line-height:1.4}
+.lock-keep input{width:15px;height:15px;margin:0;flex:0 0 auto;accent-color:#B4787A}
+.lock-submit{width:100%;margin-top:3px}
+.lock-gate.lock-shake{animation:lockShake .34s ease}
+@keyframes lockShake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(5px)}
+  60%{transform:translateX(-3px)}
+  80%{transform:translateX(2px)}
+}
+.unlock-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin:0 0 16px;padding:9px 10px 9px 13px;border-radius:14px;
+  background:linear-gradient(150deg,#F4F8F0,#EBF2E6);border:1px solid #DDE8D7;
+}
+.unlock-flag{font-size:11.5px;font-weight:700;color:#5F7A55;letter-spacing:-.01em}
+.btn-small{padding:7px 12px;font-size:11.5px;border-radius:999px;line-height:1.2}
+body.is-unlocked .lock-badge{display:none}
+
 /* ============ modal ============ */
 .modal{
   position:fixed;inset:0;z-index:80;
@@ -840,7 +891,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
   </main>
 </div>
 
-<!-- ================= ROOM 1 · 메모ㆍ일정방 (비공개) ================= -->
+<!-- ================= ROOM 1 · 메모ㆍ일정방 (비공개 · 비밀번호) ================= -->
 <div class="modal" id="room-memo" role="dialog" aria-modal="true" aria-labelledby="room-memo-title" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" tabindex="-1">
@@ -849,22 +900,79 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
       <div class="room-title">
         <p class="room-eyebrow">Memo &amp; Schedule</p>
         <h2 id="room-memo-title">메모ㆍ일정방 <span class="lock-badge" aria-hidden="true">🔒</span></h2>
-        <p class="room-sub">대표님 전용 비공개 공간</p>
+        <p class="room-sub" data-room-sub="memo">대표님 전용 비공개 공간</p>
       </div>
       <button class="modal-close" data-close aria-label="닫기">✕</button>
     </header>
 
     <div class="modal-body">
-      <div class="private-room">
+      <div class="lock-gate" data-gate="memo">
         <span class="private-lock" aria-hidden="true">🔒</span>
         <h3 class="private-title">비공개 공간입니다</h3>
-        <p class="private-text">메모ㆍ일정방은 대표님 전용 비공개 공간으로, 내용은 공개되지 않습니다.</p>
-        <p class="private-note">메모와 일정 내용은 이 페이지에 표시되지 않습니다.</p>
+        <p class="private-text">대표님만 보는 공간이에요. 비밀번호를 입력하면 메모ㆍ일정방과 비서실이 함께 열립니다.</p>
+        <form class="lock-form" autocomplete="off" novalidate>
+          <label class="lock-field">
+            <span class="lock-label">비밀번호</span>
+            <input class="lock-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="비밀번호 입력" aria-label="비밀번호" enterkeyhint="done">
+          </label>
+          <p class="lock-msg" role="alert" hidden></p>
+          <label class="lock-keep"><input type="checkbox" checked><span>이 기기에서 잠금 해제 유지</span></label>
+          <button class="btn btn-primary lock-submit" type="submit">잠금 해제</button>
+        </form>
+        <p class="private-note">비밀번호를 아는 대표님만 열 수 있습니다.</p>
+      </div>
+
+      <div class="room-content" data-content="memo" hidden>
+        <div class="unlock-bar">
+          <span class="unlock-flag">🔓 잠금 해제됨 · 메모ㆍ일정방과 비서실</span>
+          <button class="btn btn-ghost btn-small" type="button" data-relock>🔒 다시 잠그기</button>
+        </div>
+
+        <section>
+          <div class="sec-head">
+            <h3 class="sec-title">오늘의 메모</h3>
+            <span class="saved idle" id="memoStatus">이 브라우저에만 저장됩니다</span>
+          </div>
+          <div style="margin-top:10px">
+            <label class="field" for="memoText" style="display:block">
+              <textarea id="memoText" rows="6" placeholder="생각나는 대로 적어 두세요. 입력하는 대로 이 브라우저에 저장됩니다."></textarea>
+            </label>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <h3 class="sec-title">할 일 · 일정</h3>
+            <span class="sec-note" id="todoCount">0개</span>
+          </div>
+
+          <div class="panel" style="margin-top:10px">
+            <div class="progress">
+              <span id="todoProgressText">0 / 0 완료</span>
+              <span class="bar"><i id="todoProgressBar"></i></span>
+            </div>
+
+            <form class="todo-form" id="todoForm" autocomplete="off" novalidate>
+              <input type="text" id="todoText" placeholder="할 일이나 일정을 적어 주세요" aria-label="할 일 내용" maxlength="120" required>
+              <input type="date" id="todoDate" aria-label="날짜 (선택)">
+              <button class="btn btn-primary" type="submit">추가</button>
+            </form>
+
+            <ul class="todo-list" id="todoList"></ul>
+            <p class="empty" id="todoEmpty" hidden>아직 적어 둔 일이 없어요.<br>위에 한 줄 적으면 이 방에 차곡차곡 쌓입니다.</p>
+          </div>
+        </section>
+
+        <div class="tip">
+          <span class="tip-ico">🌿</span>
+          <span><b>TIP</b> 탭을 닫아도 이 브라우저에 남아 있어요. 다른 기기나 다른 브라우저로는 따라가지 않습니다.</span>
+        </div>
       </div>
     </div>
     <div class="modal-foot">ESC 또는 바깥을 누르면 닫힙니다</div>
   </div>
 </div>
+
 <!-- ================= ROOM 2 · 강의실 ================= -->
 <div class="modal" id="room-lecture" role="dialog" aria-modal="true" aria-labelledby="room-lecture-title" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -958,7 +1066,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
   </div>
 </div>
 
-<!-- ================= ROOM 3 · 비서실 (비공개) ================= -->
+<!-- ================= ROOM 3 · 비서실 (비공개 · 비밀번호) ================= -->
 <div class="modal" id="room-secretary" role="dialog" aria-modal="true" aria-labelledby="room-secretary-title" hidden>
   <div class="modal-backdrop" data-close></div>
   <div class="modal-panel" tabindex="-1">
@@ -967,22 +1075,87 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
       <div class="room-title">
         <p class="room-eyebrow">Secretary Office</p>
         <h2 id="room-secretary-title">비서실 <span class="lock-badge" aria-hidden="true">🔒</span></h2>
-        <p class="room-sub">대표님 전용 비공개 공간</p>
+        <p class="room-sub" data-room-sub="secretary">대표님 전용 비공개 공간</p>
       </div>
       <button class="modal-close" data-close aria-label="닫기">✕</button>
     </header>
 
     <div class="modal-body">
-      <div class="private-room">
+      <div class="lock-gate" data-gate="secretary">
         <span class="private-lock" aria-hidden="true">🔒</span>
         <h3 class="private-title">비공개 공간입니다</h3>
-        <p class="private-text">비서실은 대표님 전용 비공개 공간으로, 내용은 공개되지 않습니다.</p>
-        <p class="private-note">브리핑과 일정 내용은 이 페이지에 표시되지 않습니다.</p>
+        <p class="private-text">대표님만 보는 공간이에요. 비밀번호를 입력하면 메모ㆍ일정방과 비서실이 함께 열립니다.</p>
+        <form class="lock-form" autocomplete="off" novalidate>
+          <label class="lock-field">
+            <span class="lock-label">비밀번호</span>
+            <input class="lock-input" type="password" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="24" placeholder="비밀번호 입력" aria-label="비밀번호" enterkeyhint="done">
+          </label>
+          <p class="lock-msg" role="alert" hidden></p>
+          <label class="lock-keep"><input type="checkbox" checked><span>이 기기에서 잠금 해제 유지</span></label>
+          <button class="btn btn-primary lock-submit" type="submit">잠금 해제</button>
+        </form>
+        <p class="private-note">비밀번호를 아는 대표님만 열 수 있습니다.</p>
+      </div>
+
+      <div class="room-content" data-content="secretary" hidden>
+        <div class="unlock-bar">
+          <span class="unlock-flag">🔓 잠금 해제됨 · 메모ㆍ일정방과 비서실</span>
+          <button class="btn btn-ghost btn-small" type="button" data-relock>🔒 다시 잠그기</button>
+        </div>
+
+        <section>
+          <div class="panel">
+            <div class="sec-head">
+              <h3 class="sec-title">매일 브리핑</h3>
+              <span class="tag-time">06:50 · 09:00 · 18:00</span>
+            </div>
+            <ul class="brief-list">
+              <li class="brief-item">
+                <span class="b-ico">🌅</span>
+                <div><strong>아침 브리핑 · 매일 06:50</strong><span>밤사이 들어온 메일과 오늘 일정, 날씨와 대기질까지 한 번에 정리해 드립니다.</span></div>
+              </li>
+              <li class="brief-item">
+                <span class="b-ico">🔎</span>
+                <div><strong>강사모집 브리핑 · 매일 09:00</strong><span>새로 올라온 강사모집 공고와 마감 임박, 기지원 기관의 심사 현황을 챙깁니다.</span></div>
+              </li>
+              <li class="brief-item">
+                <span class="b-ico">🌙</span>
+                <div><strong>저녁 브리핑 · 매일 18:00</strong><span>오후에 새로 뜬 공고와 내일 챙길 일을 정리해 드립니다.</span></div>
+              </li>
+            </ul>
+            <p class="next-brief">다음 브리핑 · <b id="nextBrief">내일 오전 6:50</b></p>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <h3 class="sec-title">일정ㆍ출장 관리</h3>
+            <span class="sec-note">메모ㆍ일정방의 할 일과 이어집니다</span>
+          </div>
+          <div class="panel panel-tight" style="margin-top:11px">
+            <ul class="brief-list" id="upcomingList" style="margin-top:0"></ul>
+            <p class="empty" id="upcomingEmpty" hidden>등록된 마감 일정이 없어요.<br>메모ㆍ일정방에서 날짜와 함께 적어 두면 여기에 D-Day로 나타납니다.</p>
+            <div style="margin-top:14px">
+              <button class="btn btn-ghost" type="button" data-open="memo">메모ㆍ일정방 열기</button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-head">
+            <h3 class="sec-title">렌세에게 남길 메모</h3>
+            <span class="saved idle" id="renseStatus">이 브라우저에만 저장됩니다</span>
+          </div>
+          <div style="margin-top:10px">
+            <textarea id="renseMemo" rows="5" placeholder="다음에 렌세에게 부탁하고 싶은 일, 기억해 두었으면 하는 이야기를 적어 주세요."></textarea>
+          </div>
+        </section>
       </div>
     </div>
     <div class="modal-foot">ESC 또는 바깥을 누르면 닫힙니다</div>
   </div>
 </div>
+
 <!-- ================= ROOM 4 · AIㆍ영상 스튜디오 ================= -->
 <div class="modal" id="room-studio" role="dialog" aria-modal="true" aria-labelledby="room-studio-title" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -1179,6 +1352,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
   }
 
   var KEY = {
+    memo: 'ohyeonghee.office.memo',
+    todos: 'ohyeonghee.office.todos',
+    rense: 'ohyeonghee.office.renseMemo',
     ideas: 'ohyeonghee.office.ideas',
     checklist: 'ohyeonghee.office.checklist',
     biz: 'ohyeonghee.office.bizMemo'
@@ -1391,6 +1567,350 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
     });
   });
 
+  /* ---------------- private rooms · 비밀번호 잠금 ---------------- */
+  var LOCK_KEY = 'ohyeonghee.office.lock';
+  var LOCK_SALT = 'ohyeonghee.office.lock:v1|';
+  var LOCK_SHA = '6f3488bdd3f4205f44bada1e4df92979fa59a8868a741c8e29e5a47e9b945763';
+  var LOCK_SIMPLE = '875b915d870e5deb';
+  var unlocked = false;
+
+  var ROOM_META = {
+    memo: { locked: '대표님 전용 비공개 공간', open: '생각과 할 일을 적어 두는 방' },
+    secretary: { locked: '대표님 전용 비공개 공간', open: '렌세의 브리핑 · 일정ㆍ출장 관리' }
+  };
+
+  function hex8(n) {
+    var s = (n >>> 0).toString(16);
+    while (s.length < 8) { s = '0' + s; }
+    return s;
+  }
+
+  /* crypto.subtle을 못 쓰는 환경(file:// 등)에서도 쓸 수 있는 간단 해시 */
+  function simpleHash(text) {
+    var h1 = 0x811c9dc5;
+    var h2 = 0x01000193;
+    for (var i = 0; i < text.length; i += 1) {
+      var c = text.charCodeAt(i);
+      h1 = Math.imul((h1 ^ c) >>> 0, 16777619) >>> 0;
+      h2 = Math.imul((h2 + c) >>> 0, 2246822519) >>> 0;
+      h2 = (h2 ^ (h2 >>> 13)) >>> 0;
+    }
+    return hex8(h1) + hex8(h2);
+  }
+
+  function bytesToHex(bytes) {
+    var out = '';
+    for (var i = 0; i < bytes.length; i += 1) {
+      var b = bytes[i].toString(16);
+      out += b.length === 1 ? '0' + b : b;
+    }
+    return out;
+  }
+
+  function verifyPin(pin) {
+    var text = LOCK_SALT + pin;
+    if (simpleHash(text) !== LOCK_SIMPLE) { return Promise.resolve(false); }
+    var cryptoObj = window.crypto;
+    if (!cryptoObj || !cryptoObj.subtle || !window.TextEncoder) { return Promise.resolve(true); }
+    try {
+      var data = new window.TextEncoder().encode(text);
+      return cryptoObj.subtle.digest('SHA-256', data).then(function (buf) {
+        return bytesToHex(new Uint8Array(buf)) === LOCK_SHA;
+      }, function () { return true; });
+    } catch (e) {
+      return Promise.resolve(true);
+    }
+  }
+
+  function lockToken() { return JSON.stringify({ v: 1, k: LOCK_SHA }); }
+
+  function storeOf(name) {
+    try { return window[name] || null; } catch (e) { return null; }
+  }
+
+  function lockGet(store) {
+    try { return store ? store.getItem(LOCK_KEY) : null; } catch (e) { return null; }
+  }
+
+  function lockSet(store, value) {
+    try {
+      if (store) { store.setItem(LOCK_KEY, value); return true; }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  function lockDel(store) {
+    try { if (store) { store.removeItem(LOCK_KEY); } } catch (e) { /* ignore */ }
+  }
+
+  function restoreUnlock() {
+    var token = lockToken();
+    if (lockGet(storeOf('sessionStorage')) === token) { return true; }
+    if (lockGet(storeOf('localStorage')) === token) { return true; }
+    return false;
+  }
+
+  function setUnlocked(on, keepOnDevice) {
+    unlocked = !!on;
+    var token = lockToken();
+    var local = storeOf('localStorage');
+    var session = storeOf('sessionStorage');
+    if (unlocked && keepOnDevice) { lockSet(local, token); lockDel(session); }
+    else if (unlocked) { lockSet(session, token); lockDel(local); }
+    else { lockDel(local); lockDel(session); }
+    document.body.classList.toggle('is-unlocked', unlocked);
+    applyGateState();
+  }
+
+  function applyGateState() {
+    ['memo', 'secretary'].forEach(function (id) {
+      var gate = document.querySelector('[data-gate="' + id + '"]');
+      var content = document.querySelector('[data-content="' + id + '"]');
+      var sub = document.querySelector('[data-room-sub="' + id + '"]');
+      if (gate) {
+        gate.hidden = unlocked;
+        if (!unlocked) {
+          var msg = gate.querySelector('.lock-msg');
+          var input = gate.querySelector('.lock-input');
+          if (msg) { msg.hidden = true; msg.textContent = ''; }
+          if (input) { input.value = ''; }
+        }
+      }
+      if (content) { content.hidden = !unlocked; }
+      if (sub) { sub.textContent = unlocked ? ROOM_META[id].open : ROOM_META[id].locked; }
+    });
+    if (unlocked) { renderTodos(); renderUpcoming(); }
+  }
+
+  function bindLockForm(id) {
+    var gate = document.querySelector('[data-gate="' + id + '"]');
+    if (!gate) { return; }
+    var form = gate.querySelector('.lock-form');
+    var input = gate.querySelector('.lock-input');
+    var msg = gate.querySelector('.lock-msg');
+    var keep = gate.querySelector('.lock-keep input');
+    var submit = gate.querySelector('.lock-submit');
+    if (!form || !input) { return; }
+    var busy = false;
+
+    input.addEventListener('input', function () {
+      if (msg && !msg.hidden) { msg.hidden = true; msg.textContent = ''; }
+    });
+
+    function fail(text) {
+      if (msg) { msg.textContent = text; msg.hidden = false; }
+      gate.classList.remove('lock-shake');
+      void gate.offsetWidth;
+      gate.classList.add('lock-shake');
+      input.value = '';
+      try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) { return; }
+      var pin = input.value;
+      if (!pin) { fail('비밀번호를 입력해 주세요.'); return; }
+      busy = true;
+      if (submit) { submit.disabled = true; submit.textContent = '확인 중…'; }
+      verifyPin(pin).then(function (ok) {
+        busy = false;
+        if (submit) { submit.disabled = false; submit.textContent = '잠금 해제'; }
+        if (!ok) { fail('비밀번호가 맞지 않습니다.'); return; }
+        setUnlocked(true, !!(keep && keep.checked));
+        var content = document.querySelector('[data-content="' + id + '"]');
+        var target = content ? content.querySelector('textarea') : null;
+        if (target) {
+          try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
+        }
+      });
+    });
+  }
+
+  function roomFocusTarget(modal, id, finePointer) {
+    if ((id === 'memo' || id === 'secretary') && !unlocked) {
+      return modal.querySelector('.lock-input');
+    }
+    if (finePointer) {
+      var areas = modal.querySelectorAll('textarea');
+      for (var i = 0; i < areas.length; i += 1) {
+        if (areas[i].offsetParent !== null) { return areas[i]; }
+      }
+    }
+    return modal.querySelector('.modal-panel') || modal.querySelector('.modal-close');
+  }
+
+  function preparePrivateRoom(id) {
+    applyGateState();
+    if (id === 'memo') { renderTodos(); }
+    if (id === 'secretary') {
+      renderUpcoming();
+      var next = document.getElementById('nextBrief');
+      if (next) { next.textContent = nextBriefingLabel(); }
+    }
+  }
+
+  function nextBriefingLabel() {
+    var t = seoulParts();
+    var now = t.h * 60 + t.m;
+    var times = [
+      { at: 6 * 60 + 50, label: '오전 6:50 아침 브리핑' },
+      { at: 9 * 60, label: '오전 9:00 강사모집 브리핑' },
+      { at: 18 * 60, label: '저녁 6:00 강사모집 브리핑' }
+    ];
+    for (var i = 0; i < times.length; i += 1) {
+      if (now < times[i].at) { return '오늘 ' + times[i].label; }
+    }
+    return '내일 오전 6:50 아침 브리핑';
+  }
+
+  /* ---------------- 메모ㆍ일정방 · 할 일 ---------------- */
+  var todos = readStore(KEY.todos, null);
+  if (!Array.isArray(todos)) { todos = []; }
+  todos = todos.filter(function (t) { return t && typeof t.text === 'string'; }).map(function (t) {
+    return { id: t.id || makeId(), text: t.text, date: t.date || '', done: !!t.done };
+  });
+
+  var todoListEl = document.getElementById('todoList');
+  var todoEmptyEl = document.getElementById('todoEmpty');
+  var todoCountEl = document.getElementById('todoCount');
+  var todoProgressText = document.getElementById('todoProgressText');
+  var todoProgressBar = document.getElementById('todoProgressBar');
+  var upcomingListEl = document.getElementById('upcomingList');
+  var upcomingEmptyEl = document.getElementById('upcomingEmpty');
+  var todoForm = document.getElementById('todoForm');
+  var todoTextInput = document.getElementById('todoText');
+  var todoDateInput = document.getElementById('todoDate');
+
+  function persistTodos() { writeStore(KEY.todos, todos); }
+
+  function renderTodos() {
+    if (!todoListEl) { return; }
+    todoListEl.textContent = '';
+    todos.forEach(function (item) {
+      var li = el('li', 'todo' + (item.done ? ' done' : ''));
+      li.setAttribute('data-id', item.id);
+
+      var label = el('label', 'todo-check');
+      var input = document.createElement('input');
+      input.type = 'checkbox';
+      input.checked = item.done;
+      input.setAttribute('aria-label', item.text + ' 완료 표시');
+      input.addEventListener('change', function () {
+        item.done = input.checked;
+        persistTodos();
+        renderTodos();
+        renderUpcoming();
+      });
+      label.appendChild(input);
+      label.appendChild(el('span', 'box'));
+
+      var main = el('div', 'todo-main');
+      main.appendChild(el('p', 'todo-text', item.text));
+
+      var meta = el('div', 'todo-meta');
+      var info = ddayInfo(item.date);
+      if (info) {
+        meta.appendChild(el('span', 'dd ' + info.cls, info.text));
+        meta.appendChild(el('span', 'todo-date', shortDate(item.date)));
+      }
+      if (meta.childNodes.length) { main.appendChild(meta); }
+
+      var del = el('button', 'todo-del', '✕');
+      del.type = 'button';
+      del.setAttribute('aria-label', item.text + ' 삭제');
+      del.addEventListener('click', function () {
+        todos = todos.filter(function (t) { return t.id !== item.id; });
+        persistTodos();
+        renderTodos();
+        renderUpcoming();
+      });
+
+      li.appendChild(label);
+      li.appendChild(main);
+      li.appendChild(del);
+      todoListEl.appendChild(li);
+    });
+
+    todoListEl.hidden = todos.length === 0;
+    if (todoEmptyEl) { todoEmptyEl.hidden = todos.length !== 0; }
+
+    var doneCount = todos.filter(function (t) { return t.done; }).length;
+    var total = todos.length;
+    if (todoCountEl) { todoCountEl.textContent = total + '개'; }
+    if (todoProgressText) { todoProgressText.textContent = doneCount + ' / ' + total + ' 완료'; }
+    if (todoProgressBar) { todoProgressBar.style.width = (total ? Math.round((doneCount / total) * 100) : 0) + '%'; }
+  }
+
+  if (todoForm && todoTextInput) {
+    todoForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = todoTextInput.value.trim();
+      if (!text) { todoTextInput.focus(); return; }
+      var dateValue = '';
+      if (todoDateInput) {
+        if (todoDateInput.validity && todoDateInput.validity.badInput) { todoDateInput.value = ''; }
+        dateValue = todoDateInput.value || '';
+      }
+      todos.unshift({ id: makeId(), text: text, date: dateValue, done: false });
+      persistTodos();
+      todoTextInput.value = '';
+      if (todoDateInput) { todoDateInput.value = ''; }
+      renderTodos();
+      renderUpcoming();
+      todoTextInput.focus();
+    });
+  }
+
+  function renderUpcoming() {
+    if (!upcomingListEl || !upcomingEmptyEl) { return; }
+    var today = startOfDay(new Date());
+    var items = todos.filter(function (t) {
+      if (t.done) { return false; }
+      var d = parseDate(t.date);
+      return d && startOfDay(d).getTime() >= today.getTime();
+    }).sort(function (a, b) {
+      return parseDate(a.date).getTime() - parseDate(b.date).getTime();
+    }).slice(0, 3);
+
+    upcomingListEl.textContent = '';
+    items.forEach(function (t) {
+      var info = ddayInfo(t.date);
+      var li = el('li', 'brief-item');
+      var ico = el('span', 'b-ico', info && info.cls === 'is-today' ? '📌' : '🗓️');
+      var box = el('div');
+      var strong = el('strong');
+      strong.appendChild(document.createTextNode(t.text + ' '));
+      if (info) { strong.appendChild(el('span', 'dd ' + info.cls, info.text)); }
+      box.appendChild(strong);
+      if (t.date) { box.appendChild(el('span', '', shortDate(t.date))); }
+      li.appendChild(ico);
+      li.appendChild(box);
+      upcomingListEl.appendChild(li);
+    });
+
+    upcomingEmptyEl.hidden = items.length !== 0;
+  }
+
+  function initPrivateRooms() {
+    unlocked = restoreUnlock();
+    document.body.classList.toggle('is-unlocked', unlocked);
+    applyGateState();
+    bindLockForm('memo');
+    bindLockForm('secretary');
+    document.addEventListener('click', function (e) {
+      var relock = e.target.closest ? e.target.closest('[data-relock]') : null;
+      if (!relock) { return; }
+      e.preventDefault();
+      var modal = relock.closest('.modal');
+      setUnlocked(false, false);
+      var input = modal ? modal.querySelector('.lock-input') : null;
+      if (input) {
+        try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
+      }
+    });
+  }
+
   /* ---------------- modals ---------------- */
   var modalIds = { memo: 'room-memo', lecture: 'room-lecture', secretary: 'room-secretary', studio: 'room-studio', business: 'room-business' };
   var openModalEl = null;
@@ -1415,13 +1935,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
     document.body.classList.add('no-scroll');
     openModalEl = modal;
 
+    if (id === 'memo' || id === 'secretary') { preparePrivateRoom(id); }
+
     window.requestAnimationFrame(function () {
       window.requestAnimationFrame(function () { modal.classList.add('is-open'); });
     });
 
     var finePointer = false;
     try { finePointer = window.matchMedia('(hover:hover) and (pointer:fine)').matches; } catch (e) { finePointer = false; }
-    var target = (finePointer && modal.querySelector('textarea')) || modal.querySelector('.modal-panel') || modal.querySelector('.modal-close');
+    var target = roomFocusTarget(modal, id, finePointer);
     window.setTimeout(function () {
       if (target) { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } }
     }, 90);
@@ -1484,8 +2006,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45}
   tickClock();
   window.setInterval(tickClock, 1000);
 
+  bindAutosave('memoText', 'memoStatus', KEY.memo);
+  bindAutosave('renseMemo', 'renseStatus', KEY.rense);
   bindAutosave('bizMemo', 'bizStatus', KEY.biz);
 
+  initPrivateRooms();
+  renderTodos();
+  renderUpcoming();
   renderIdeas();
   renderChecklist();
 
