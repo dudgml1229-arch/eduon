@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF7F1">
+<title>구름 솜사탕을 찾으러 간 작은 토끼 보리</title>
+<meta name="description" content="여섯 살 아이를 위한 그림 동화책 · 배경음악과 함께 한 장씩 넘겨 보세요">
+<!-- OpenGraph / 카카오톡 미리보기 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI&amp;디지털콘텐츠연구소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://dudgml1229-arch.github.io/eduon/bori-book/">
+<meta property="og:title" content="구름 솜사탕을 찾으러 간 작은 토끼 보리">
+<meta property="og:description" content="여섯 살 아이를 위한 그림 동화책 · 배경음악과 함께 한 장씩 넘겨 보세요">
+<meta property="og:image" content="https://dudgml1229-arch.github.io/eduon/bori-book/og-bori.jpg">
+<meta property="og:image:secure_url" content="https://dudgml1229-arch.github.io/eduon/bori-book/og-bori.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="분홍 리본을 맨 흰 토끼 보리가 하늘에 뜬 분홍 솜사탕 구름을 올려다보는 그림">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="구름 솜사탕을 찾으러 간 작은 토끼 보리">
+<meta name="twitter:description" content="여섯 살 아이를 위한 그림 동화책 · 배경음악과 함께 한 장씩 넘겨 보세요">
+<meta name="twitter:image" content="https://dudgml1229-arch.github.io/eduon/bori-book/og-bori.jpg">
+<style>
+  :root{
+    color-scheme: light;
+    --cream:#FFFBF6;
+    --paper:#FFFDFA;
+    --ink:#4C403A;
+    --brown:#5C4433;
+    --pink:#D76C93;
+    --pink-soft:#FCE4ED;
+    --pink-deep:#C1607F;
+    --muted:#B49C92;
+    --line:#F2D2DE;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    background:
+      radial-gradient(130% 70% at 50% -12%, #FFE9F2 0%, rgba(255,233,242,0) 62%),
+      linear-gradient(178deg, #FFF8F2 0%, #FDEFEA 52%, #F7E7E8 100%);
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none; user-select:none;
+  }
+  /* soft sky dots */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+      radial-gradient(circle at 86% 12%, rgba(255,255,255,.85) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 78% 74%, rgba(255,255,255,.7) 0 2px, transparent 3px),
+      radial-gradient(circle at 20% 82%, rgba(255,255,255,.75) 0 2px, transparent 3px),
+      radial-gradient(circle at 50% 44%, rgba(255,247,220,.55) 0 90px, transparent 130px);
+    opacity:.9;
+  }
+
+  .stage{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px 14px 4px;
+    padding-top:calc(14px + env(safe-area-inset-top));
+    perspective:1500px;
+    perspective-origin:50% 46%;
+    touch-action:pan-y;
+  }
+
+  .book{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    height:100%;
+    max-height:800px;
+    transform-style:preserve-3d;
+    touch-action:pan-y;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:var(--paper);
+    border-radius:22px;
+    border:1px solid #F6E2EA;
+    box-shadow:
+      0 22px 44px -20px rgba(150,88,102,.45),
+      0 3px 10px rgba(150,88,102,.10);
+    transform-origin:left center;
+    transform:rotateY(0deg);
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    opacity:0;
+    visibility:hidden;
+    transition:
+      transform .68s cubic-bezier(.22,.62,.34,1),
+      box-shadow .68s ease,
+      opacity .32s ease,
+      visibility .32s;
+    will-change:transform;
+  }
+  .page.is-current{ opacity:1; visibility:visible; z-index:3; }
+  .page.turn-out{
+    transform:rotateY(-88deg);
+    z-index:6;
+    box-shadow:-22px 10px 40px -14px rgba(120,70,84,.40);
+  }
+  .page.prep{
+    transition:none;
+    transform:rotateY(-88deg);
+    opacity:1;
+    visibility:visible;
+    z-index:6;
+  }
+  .page::after{ /* faint paper grain + spine light */
+    content:"";
+    position:absolute; inset:0;
+    pointer-events:none;
+    background:
+      linear-gradient(90deg, rgba(247,222,231,.28), rgba(255,255,255,0) 12%);
+    opacity:.75;
+  }
+
+  .art{
+    position:relative;
+    flex:0 0 45%;
+    min-height:0;
+    overflow:hidden;
+    background:#F6E9E2;
+  }
+  .art img{
+    display:block;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:center 42%;
+  }
+  .art::after{
+    content:"";
+    position:absolute; inset:0;
+    box-shadow:inset 0 -22px 26px -22px rgba(120,80,90,.45);
+    pointer-events:none;
+  }
+
+  .txt{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    padding:18px 20px 20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    justify-content:safe center;
+    gap:11px;
+    text-align:center;
+  }
+
+  .tag{
+    font-family:Jua, Pretendard, sans-serif;
+    font-size:14.5px;
+    letter-spacing:.01em;
+    color:var(--pink-deep);
+    background:var(--pink-soft);
+    border-radius:999px;
+    padding:5px 15px 6px;
+    white-space:nowrap;
+  }
+
+  .txt p{
+    margin:0;
+    font-family:Hahmlet, Pretendard, serif;
+    font-size:clamp(15px, 4.15vw, 19.5px);
+    line-height:1.88;
+    letter-spacing:-.005em;
+    color:var(--ink);
+    word-break:keep-all;
+    text-wrap:balance;
+    max-width:34em;
+  }
+  .txt p.say{
+    color:var(--pink-deep);
+    font-weight:700;
+    line-height:1.7;
+  }
+  .txt p.end{
+    font-family:Hahmlet, Pretendard, serif;
+    color:var(--pink);
+    letter-spacing:.28em;
+    font-size:13.5px;
+    margin-top:2px;
+  }
+
+  .pno{
+    margin-top:2px;
+    width:24px; height:24px;
+    border-radius:50%;
+    background:#FBE7EE;
+    color:#C97C97;
+    font-family:Pretendard, sans-serif;
+    font-size:11px;
+    font-weight:700;
+    display:grid;
+    place-items:center;
+    flex:none;
+  }
+
+  /* ---------- cover ---------- */
+  .cover .art{ flex:0 0 46%; }
+  .cover .txt{ gap:9px; padding:16px 22px 18px; }
+  .kicker{
+    font-family:Pretendard, sans-serif;
+    font-size:11px;
+    letter-spacing:.32em;
+    color:#CBA7B8;
+    text-indent:.32em;
+  }
+  .cover h1{
+    margin:0;
+    font-family:Jua, Pretendard, sans-serif;
+    font-weight:400;
+    line-height:1.16;
+  }
+  .cover h1 .l1{
+    display:block;
+    font-size:clamp(18px, 5.2vw, 28px);
+    color:var(--brown);
+    letter-spacing:-.01em;
+  }
+  .cover h1 .l2{
+    display:block;
+    font-size:clamp(30px, 8.9vw, 48px);
+    color:var(--pink);
+    margin-top:2px;
+  }
+  .rule{
+    display:flex; align-items:center; gap:9px;
+    width:min(78%, 250px);
+    margin:3px 0 1px;
+  }
+  .rule::before,.rule::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, rgba(244,195,213,0), rgba(244,195,213,1));
+  }
+  .rule::after{ background:linear-gradient(270deg, rgba(244,195,213,0), rgba(244,195,213,1)); }
+  .rule i{
+    width:6px; height:6px; border-radius:50%;
+    background:#F0AEC6; display:block;
+  }
+  .cover .sub{
+    font-family:Hahmlet, serif;
+    font-size:clamp(13px, 3.5vw, 16.5px);
+    color:#8A7469;
+    line-height:1.65;
+  }
+  .cover .foot{
+    font-family:Hahmlet, serif;
+    font-size:clamp(11px, 2.95vw, 13px);
+    line-height:1.7;
+    color:var(--muted);
+  }
+  .hint{
+    margin-top:2px;
+    display:block;
+    font-size:11.5px;
+    color:#C2A9B0;
+    letter-spacing:.01em;
+    transition:opacity .4s ease;
+    animation:bob 2s ease-in-out infinite;
+  }
+  .hint.gone{ opacity:0; animation:none; }
+  .hint b{ font-weight:600; color:#C98AA2; }
+  @keyframes bob{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(5px); } }
+
+  /* ---------- bottom bar ---------- */
+  .bar{
+    flex:none;
+    width:100%;
+    max-width:600px;
+    margin:0 auto;
+    padding:8px 16px calc(10px + env(safe-area-inset-bottom));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+  }
+  .navbtn{
+    width:42px; height:42px;
+    flex:none;
+    border-radius:50%;
+    border:1px solid #F0CDDA;
+    background:rgba(255,255,255,.92);
+    color:var(--pink-deep);
+    font-size:22px;
+    line-height:1;
+    display:grid;
+    place-items:center;
+    padding:0 0 3px;
+    box-shadow:0 6px 14px -8px rgba(170,100,125,.6);
+    cursor:pointer;
+    transition:transform .15s ease, opacity .15s ease, background .15s ease;
+  }
+  .navbtn:active{ transform:scale(.94); background:#FFF0F5; }
+  .navbtn:disabled{ opacity:.32; cursor:default; box-shadow:none; }
+
+  .dots{ display:flex; align-items:center; gap:6px; }
+  .dot{
+    width:24px; height:24px;
+    flex:none;
+    border-radius:50%;
+    border:1px solid #EBC7D6;
+    background:#FFF8FB;
+    color:#C1607F;
+    font-family:Pretendard, sans-serif;
+    font-size:10.5px;
+    font-weight:700;
+    display:grid;
+    place-items:center;
+    padding:0;
+    cursor:pointer;
+    transition:background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .dot.on{
+    background:#E88BAD;
+    border-color:#E88BAD;
+    color:#fff;
+    transform:translateY(-1px);
+    box-shadow:0 5px 12px -5px rgba(200,100,140,.75);
+  }
+
+  /* ---------- top control bar: 배경음악 + 종이 넘김 소리 ---------- */
+  .topbar{
+    position:fixed;
+    top:calc(10px + env(safe-area-inset-top));
+    right:12px;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .musicbtn{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    height:38px;
+    padding:0 13px 0 11px;
+    flex:none;
+    border-radius:999px;
+    border:1px solid rgba(240,205,218,.9);
+    background:rgba(255,255,255,.78);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    color:var(--pink-deep);
+    font-family:Pretendard, sans-serif;
+    font-size:12.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    line-height:1;
+    white-space:nowrap;
+    cursor:pointer;
+    box-shadow:0 6px 16px -10px rgba(150,90,105,.7);
+    transition:background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  .musicbtn .mico{ font-size:13.5px; line-height:1; }
+  .musicbtn.on{
+    background:#E88BAD;
+    border-color:#E88BAD;
+    color:#fff;
+    box-shadow:0 8px 18px -8px rgba(200,100,140,.8);
+  }
+  .musicbtn.on .mico{ animation:beat 1.8s ease-in-out infinite; }
+  .musicbtn:active{ transform:scale(.95); }
+  @keyframes beat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.18); } }
+
+  .sound{
+    width:38px; height:38px;
+    flex:none;
+    border-radius:50%;
+    border:1px solid rgba(240,205,218,.9);
+    background:rgba(255,255,255,.78);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    color:var(--pink-deep);
+    display:grid;
+    place-items:center;
+    padding:0;
+    cursor:pointer;
+    box-shadow:0 6px 16px -10px rgba(150,90,105,.7);
+  }
+  .sound.off{ color:#BFAAAF; background:rgba(255,255,255,.62); }
+  .sound svg{ width:19px; height:19px; }
+
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- wide / tablet ---------- */
+  @media (min-width:760px) and (orientation:landscape){
+    .stage{ padding:26px 40px 8px; }
+    .book{ max-width:1100px; height:min(76vh, 720px); max-height:none; }
+    .page{ flex-direction:row; border-radius:26px; }
+    .art, .cover .art{ flex:0 0 54%; height:100%; }
+    .cover .art{ flex-basis:52%; }
+    .art img{ object-position:center; }
+    .txt{
+      flex:1 1 auto;
+      padding:34px 40px 30px;
+      gap:14px;
+      box-shadow:inset 16px 0 30px -26px rgba(150,100,110,.55);
+    }
+    .txt p{ font-size:clamp(17.5px, 1.8vw, 22px); line-height:2.0; max-width:25em; }
+      .txt p.say{ font-size:clamp(18px, 1.85vw, 22.5px); }
+    .tag{ font-size:16px; padding:6px 18px 7px; }
+    .cover .txt{ padding:34px 44px; gap:12px; }
+    .cover h1 .l1{ font-size:clamp(24px, 2.5vw, 31px); }
+    .cover h1 .l2{ font-size:clamp(38px, 4.2vw, 54px); }
+    .cover .sub{ font-size:clamp(15px, 1.5vw, 18px); }
+    .cover .foot{ font-size:clamp(12px, 1.15vw, 14.5px); }
+    .bar{ max-width:1100px; padding-top:12px; }
+    .topbar{ right:26px; top:26px; }
+  }
+  @media (min-width:600px) and (orientation:portrait){
+    .book{ max-width:640px; max-height:920px; }
+    .bar{ max-width:640px; }
+  }
+  /* short phones: give the text a little more room */
+  @media (max-height:700px) and (max-width:759px){
+    .art, .cover .art{ flex-basis:41%; }
+    .txt{ padding:13px 17px 15px; gap:8px; }
+    .txt p{ font-size:14.8px; line-height:1.78; }
+    .tag{ font-size:13px; padding:4px 12px 5px; }
+    .cover .txt{ gap:7px; padding:12px 18px 14px; }
+    .cover h1 .l1{ font-size:16.5px; }
+    .cover h1 .l2{ font-size:27px; }
+    .cover .sub{ font-size:12.5px; }
+    .cover .foot{ font-size:10.5px; }
+    .hint{ font-size:10.5px; }
+    .pno{ width:21px; height:21px; font-size:10px; }
+  }
+  @media (orientation:landscape) and (max-height:560px){
+    .stage{ padding:8px 24px 2px; }
+    .book{ max-width:none; }
+    .page{ flex-direction:row; }
+    .art, .cover .art{ flex-basis:48%; height:100%; }
+    .txt{ padding:14px 20px; gap:8px; }
+    .txt p{ font-size:15px; line-height:1.72; }
+    .cover h1 .l1{ font-size:19px; }
+    .cover h1 .l2{ font-size:32px; }
+    .cover .foot{ display:none; }
+    .bar{ padding-top:4px; padding-bottom:calc(6px + env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .page{ transition:opacity .16s linear, visibility .16s; }
+    .page.turn-out, .page.prep{ transform:none; opacity:0; }
+    .hint{ animation:none; }
+    .musicbtn.on .mico{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<audio id="bgm" src="bgm.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+
+<div class="topbar">
+  <button class="musicbtn" id="music" type="button" aria-pressed="false" aria-label="배경음악 재생" title="배경음악 켜기 / 끄기">
+    <span class="mico" aria-hidden="true">🎵</span><span class="mlabel">노래 켜기</span>
+  </button>
+  <button class="sound" id="sound" type="button" aria-label="소리 끄기" title="소리 켜기 / 끄기">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4.2 9.2h3.1L11.6 6v12l-4.3-3.2H4.2z"/>
+      <path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4"/>
+      <path d="M17.9 6.2a8.2 8.2 0 0 1 0 11.6"/>
+    </svg>
+  </button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="book" id="book" role="group" aria-roledescription="그림 동화책" aria-label="구름 솜사탕을 찾으러 간 작은 토끼 보리">
+
+    <!-- 1 / 6 · 표지 -->
+    <article class="page cover is-current" data-title="표지">
+      <div class="art"><img src="p1.jpg" alt="분홍 리본을 맨 흰 토끼 보리가 하늘에 뜬 분홍 솜사탕 구름을 올려다보는 표지 그림" decoding="async"></div>
+      <div class="txt">
+        <span class="kicker">그림 동화책</span>
+        <h1><span class="l1">구름 솜사탕을 찾으러 간</span><span class="l2">작은 토끼 보리</span></h1>
+        <span class="rule" aria-hidden="true"><i></i></span>
+        <p class="sub">여섯 살 친구를 위한<br>반짝반짝 숲속 이야기</p>
+        <p class="foot">보리와 친구들이 찾아낸,<br>세상에서 제일 다정한 구름 이야기</p>
+        <p class="hint" id="hint">살짝 밀거나 <b>오른쪽</b>을 눌러 보세요 →</p>
+      </div>
+    </article>
+
+    <!-- 2 / 6 · 1장 -->
+    <article class="page" data-title="1장 폴짝폴짝, 숲으로">
+      <div class="art"><img src="p2.jpg" alt="파란 하늘의 분홍 구름을 보며 바구니를 메고 숲길로 폴짝폴짝 떠나는 보리" decoding="async"></div>
+      <div class="txt">
+        <span class="tag">1장 · 폴짝폴짝, 숲으로</span>
+        <p>어느 맑은 아침이었어요. 보리가 창문을 열자, 파란 하늘에 포근한 분홍 구름이 둥실둥실 떠 있었지요.</p>
+        <p class="say">“우와, 하늘에 딸기 솜사탕이 떴나 봐!”</p>
+        <p>보리는 작은 바구니를 메고 숲으로 폴짝폴짝 떠났답니다.</p>
+        <span class="pno" aria-hidden="true">2</span>
+      </div>
+    </article>
+
+    <!-- 3 / 6 · 2장 -->
+    <article class="page" data-title="2장 만나서 반가워">
+      <div class="art"><img src="p3.jpg" alt="숲속 길에서 다람쥐 도도와 파란 아기 새 삐삐를 만나 반갑게 인사하는 보리" decoding="async"></div>
+      <div class="txt">
+        <span class="tag">2장 · 만나서 반가워</span>
+        <p>숲속에서 다람쥐 도도와 파란 아기 새 삐삐를 만났어요.</p>
+        <p class="say">“도도야, 삐삐야, 우리 같이<br>구름 솜사탕 찾으러 가자!”</p>
+        <p>도도는 꼬리를 살랑살랑, 삐삐는 날개를 파닥파닥. 셋은 노래를 부르며 언덕 위로 올라갔답니다.</p>
+        <span class="pno" aria-hidden="true">3</span>
+      </div>
+    </article>
+
+    <!-- 4 / 6 · 3장 -->
+    <article class="page" data-title="3장 새근새근, 무지개 언덕">
+      <div class="art"><img src="p4.jpg" alt="무지개 언덕 위 하얀 구름 조각에서 알록달록 아기 나비들이 낮잠 자고 있는 모습" decoding="async"></div>
+      <div class="txt">
+        <span class="tag">3장 · 새근새근, 무지개 언덕</span>
+        <p>드디어 무지개 언덕 꼭대기! 풀밭 위에 포근한 구름 조각이 살포시 내려앉았어요. 그런데… 어?</p>
+        <p>그 위에서 알록달록 아기 나비들이 새근새근 낮잠을 자고 있지 뭐예요. 날개를 접고 자~알도 자고 있었답니다.</p>
+        <span class="pno" aria-hidden="true">4</span>
+      </div>
+    </article>
+
+    <!-- 5 / 6 · 4장 -->
+    <article class="page" data-title="4장 살금살금, 꽃잎 이불">
+      <div class="art"><img src="p5.jpg" alt="잠든 아기 나비들 위에 꽃잎 이불을 살포시 덮어 주는 보리와 도도와 삐삐" decoding="async"></div>
+      <div class="txt">
+        <span class="tag">4장 · 살금살금, 꽃잎 이불</span>
+        <p>보리는 친구들과 손가락을 입에 대고, 쉿! 했어요. 발끝으로 살금살금, 사뿐사뿐.</p>
+        <p>꽃잎 이불을 살포시 덮어 주었지요.</p>
+        <p class="say">“잘 자렴, 꼬마들.”</p>
+        <p>바람마저 살며시 숨을 죽였어요.</p>
+        <span class="pno" aria-hidden="true">5</span>
+      </div>
+    </article>
+
+    <!-- 6 / 6 · 5장 -->
+    <article class="page" data-title="5장 반짝반짝, 고마워!">
+      <div class="art"><img src="p6.jpg" alt="꽃꿀 사탕을 선물받고 무지개 아래에서 함께 웃는 보리와 도도와 삐삐와 아기 나비들" decoding="async"></div>
+      <div class="txt">
+        <span class="tag">5장 · 반짝반짝, 고마워!</span>
+        <p>아기 나비들이 눈을 반짝, 날개를 반짝이며 일어났어요. 고맙다는 인사를 하며 꽃꿀 사탕을 하나씩 선물해 주었지요.</p>
+        <p>보리와 친구들은 무지개 아래에서 까르르, 까르르 웃었어요. 구름 솜사탕은 하늘보다 마음속에 더 달콤하게 남았답니다.</p>
+        <p class="end">— 끝 —</p>
+        <span class="pno" aria-hidden="true">6</span>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="bar">
+  <button class="navbtn" id="prev" type="button" aria-label="이전 쪽">‹</button>
+  <div class="dots" id="dots" role="group" aria-label="쪽 고르기"></div>
+  <button class="navbtn" id="next" type="button" aria-label="다음 쪽">›</button>
+</footer>
+
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var stage = document.getElementById('stage');
+  var dotsWrap = document.getElementById('dots');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var soundBtn = document.getElementById('sound');
+  var hint = document.getElementById('hint');
+  var live = document.getElementById('live');
+  var TOTAL = pages.length;
+  var idx = 0;
+  var animating = false;
+  var timer = null;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+  var DUR = reduce ? 160 : 680;
+
+  var dots = pages.map(function(_, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot';
+    b.textContent = String(i + 1);
+    b.setAttribute('aria-label', (i + 1) + '쪽 보기');
+    b.addEventListener('click', function(){ goTo(i); });
+    dotsWrap.appendChild(b);
+    return b;
+  });
+
+  function paint(){
+    dots.forEach(function(d, i){
+      d.classList.toggle('on', i === idx);
+      if(i === idx){ d.setAttribute('aria-current', 'true'); }
+      else { d.removeAttribute('aria-current'); }
+    });
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === TOTAL - 1;
+    var label = pages[idx].getAttribute('data-title') || '';
+    live.textContent = (idx + 1) + '쪽 ' + label;
+  }
+
+  function hardReset(el){
+    el.style.transition = 'none';
+    el.classList.remove('turn-out');
+    el.classList.remove('prep');
+    el.classList.remove('is-current');
+    el.style.transform = 'rotateY(0deg)';
+    el.style.zIndex = '';
+    void el.offsetWidth;
+    el.style.transition = '';
+  }
+
+  function goTo(n){
+    n = Math.max(0, Math.min(TOTAL - 1, n));
+    if(n === idx || animating) return;
+    var forward = n > idx;
+    var cur = pages[idx];
+    var nxt = pages[n];
+    animating = true;
+    if(hint) hint.classList.add('gone');
+    turnSound();
+
+    if(forward){
+      nxt.classList.add('is-current');
+      nxt.style.zIndex = '4';
+      cur.style.zIndex = '6';
+      void nxt.offsetWidth;
+      cur.classList.add('turn-out');
+    } else {
+      nxt.classList.add('is-current');
+      nxt.classList.add('prep');
+      nxt.style.zIndex = '6';
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          nxt.classList.remove('prep');
+        });
+      });
+    }
+    idx = n;
+    paint();
+
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function(){
+      hardReset(cur);
+      if(!forward){
+        nxt.classList.remove('prep');
+        nxt.style.zIndex = '';
+      }
+      animating = false;
+    }, DUR + 80);
+  }
+
+  /* ---- page-turn sound ---- */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null;
+  var noiseBuf = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem('bori-muted') === '1'; } catch(e){}
+
+  var ICON_ON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 9.2h3.1L11.6 6v12l-4.3-3.2H4.2z"/><path d="M15.2 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M17.9 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>';
+  var ICON_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.2 9.2h3.1L11.6 6v12l-4.3-3.2H4.2z"/><path d="M15.6 9.4l5 5.2M20.6 9.4l-5 5.2"/></svg>';
+
+  function renderSound(){
+    soundBtn.classList.toggle('off', muted);
+    soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+    soundBtn.innerHTML = muted ? ICON_OFF : ICON_ON;
+  }
+
+  function audio(){
+    if(!AC) return null;
+    if(!ac){
+      try { ac = new AC(); } catch(e){ return null; }
+    }
+    if(ac.state === 'suspended'){ try { ac.resume(); } catch(e){} }
+    return ac;
+  }
+
+  function turnSound(){
+    if(muted) return;
+    var c = audio();
+    if(!c) return;
+    try{
+      if(!noiseBuf){
+        var len = Math.floor(c.sampleRate * 0.34);
+        noiseBuf = c.createBuffer(1, len, c.sampleRate);
+        var data = noiseBuf.getChannelData(0);
+        for(var i = 0; i < len; i++){
+          var k = i / len;
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.7);
+        }
+      }
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.9;
+      var g = c.createGain();
+      var t = c.currentTime + 0.01;
+      bp.frequency.setValueAtTime(2600, t);
+      bp.frequency.exponentialRampToValueAtTime(680, t + 0.30);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.08, t + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t); src.stop(t + 0.35);
+    }catch(e){}
+  }
+
+  soundBtn.addEventListener('click', function(){
+    muted = !muted;
+    try { window.localStorage.setItem('bori-muted', muted ? '1' : '0'); } catch(e){}
+    renderSound();
+    if(!muted) turnSound();
+  });
+
+  /* ---- background music (동요) ---- */
+  var bgm = document.getElementById('bgm');
+  var musicBtn = document.getElementById('music');
+  var musicLabel = musicBtn.querySelector('.mlabel');
+  var musicOff = false;   /* 사용자가 직접 꺼 둔 상태 */
+  try { musicOff = window.localStorage.getItem('bori-bgm-off') === '1'; } catch(e){}
+  try { bgm.volume = 0.6; } catch(e){}
+
+  function renderMusic(){
+    var on = !bgm.paused && !bgm.ended;
+    musicBtn.classList.toggle('on', on);
+    musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    musicBtn.setAttribute('aria-label', on ? '배경음악 일시정지' : '배경음악 재생');
+    musicLabel.textContent = on ? '노래 재생 중' : '노래 켜기';
+  }
+
+  function playMusic(){
+    var p = null;
+    try { p = bgm.play(); } catch(e){ return; }
+    if(p && typeof p.catch === 'function'){ p.catch(function(){}); }
+  }
+
+  function nudgeMusic(){
+    /* 첫 탭(사용자 제스처) 이후에만 재생이 허용되므로, 조용히 시도만 한다 */
+    if(musicOff) return;
+    if(bgm.error) return;
+    if(!bgm.paused) return;
+    playMusic();
+  }
+
+  bgm.addEventListener('play', renderMusic);
+  bgm.addEventListener('playing', renderMusic);
+  bgm.addEventListener('pause', renderMusic);
+  bgm.addEventListener('ended', renderMusic);
+
+  musicBtn.addEventListener('click', function(){
+    if(!bgm.paused && !bgm.ended){
+      musicOff = true;
+      try { window.localStorage.setItem('bori-bgm-off', '1'); } catch(e){}
+      try { bgm.pause(); } catch(e){}
+      renderMusic();
+    } else {
+      musicOff = false;
+      try { window.localStorage.setItem('bori-bgm-off', '0'); } catch(e){}
+      playMusic();
+    }
+  });
+
+  document.addEventListener('pointerdown', nudgeMusic, true);
+  document.addEventListener('touchstart', nudgeMusic, true);
+  document.addEventListener('keydown', nudgeMusic, true);
+  document.addEventListener('click', nudgeMusic, true);
+
+  prevBtn.addEventListener('click', function(){ goTo(idx - 1); });
+  nextBtn.addEventListener('click', function(){ goTo(idx + 1); });
+
+  /* ---- swipe + edge tap ---- */
+  var drag = null;
+
+  stage.addEventListener('pointerdown', function(e){
+    if(animating) return;
+    if(e.target.closest && e.target.closest('button')) return;
+    drag = { x:e.clientX, y:e.clientY, t:Date.now(), moved:false };
+  });
+
+  stage.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    if(Math.abs(dx) > 8 || Math.abs(dy) > 8) drag.moved = true;
+    if(Math.abs(dx) > Math.abs(dy) + 4){
+      var p = Math.max(-80, Math.min(80, dx));
+      var el = pages[idx];
+      el.style.transition = 'none';
+      el.style.transform = 'translateX(' + (p * 0.10) + 'px) rotateY(' + (p * 0.18) + 'deg)';
+    }
+  });
+
+  function settle(){
+    var el = pages[idx];
+    el.style.transform = '';
+    el.style.transition = '';
+  }
+
+  stage.addEventListener('pointerup', function(e){
+    if(!drag) return;
+    var d = drag;
+    drag = null;
+    var dx = e.clientX - d.x;
+    var dy = e.clientY - d.y;
+    settle();
+    if(Math.abs(dx) > Math.abs(dy) + 8 && Math.abs(dx) > 55){
+      goTo(dx < 0 ? idx + 1 : idx - 1);
+      return;
+    }
+    if(!d.moved && Date.now() - d.t < 650){
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      if(x > 0.72) goTo(idx + 1);
+      else if(x < 0.28) goTo(idx - 1);
+    }
+  });
+
+  stage.addEventListener('pointercancel', function(){
+    if(!drag) return;
+    drag = null;
+    settle();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){
+      e.preventDefault(); goTo(idx + 1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault(); goTo(idx - 1);
+    } else if(e.key === 'Home'){
+      e.preventDefault(); goTo(0);
+    } else if(e.key === 'End'){
+      e.preventDefault(); goTo(TOTAL - 1);
+    }
+  });
+
+  renderSound();
+  renderMusic();
+  paint();
+})();
+</script>
+</body>
+</html>
