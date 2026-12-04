@@ -827,7 +827,7 @@
     }, DUR + 80);
   }
 
-  /* ---------- 페이지 넘김 소리: audio/flip.wav 파일 재생 ---------- */
+  /* ---------- 페이지 넘김 소리: audio/flip.mp3 파일 재생 ---------- */
   var AC = window.AudioContext || window.webkitAudioContext;
   var ac = null;
   var noiseBuf = null;
@@ -855,7 +855,7 @@
   /* 실제 오디오 파일이 재생되면 그쪽을 쓰고, 실패할 때만 아래 합성음으로 넘어간다 */
   var flipAudio = null;
   try{
-    flipAudio = new Audio('audio/flip.wav');
+    flipAudio = new Audio('audio/flip.mp3');
     flipAudio.preload = 'auto';
     flipAudio.volume = 1;
   }catch(e){ flipAudio = null; }
