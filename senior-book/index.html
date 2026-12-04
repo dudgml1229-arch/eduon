@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6EA">
+<title>스마트폰·AI 왕초보 복습북</title>
+<meta name="description" content="어르신들을 위한 큰 글씨 · 읽어 주는 10쪽 스마트폰·AI 복습북 | AI&amp;디지털콘텐츠연구소">
+<meta name="author" content="AI&amp;디지털콘텐츠연구소">
+<!-- OpenGraph (카카오톡 공유 썸네일) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI&amp;디지털콘텐츠연구소">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://dudgml1229-arch.github.io/eduon/senior-book/">
+<meta property="og:title" content="스마트폰·AI 왕초보 복습북">
+<meta property="og:description" content="어르신들을 위한 큰 글씨 · 읽어 주는 10쪽 스마트폰·AI 복습북 | AI&amp;디지털콘텐츠연구소">
+<meta property="og:image" content="https://dudgml1229-arch.github.io/eduon/senior-book/og-senior.jpg">
+<meta property="og:image:secure_url" content="https://dudgml1229-arch.github.io/eduon/senior-book/og-senior.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="스마트폰을 들고 웃는 어르신 그림">
+<!-- Twitter 카드 -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="스마트폰·AI 왕초보 복습북">
+<meta name="twitter:description" content="어르신들을 위한 큰 글씨 · 읽어 주는 10쪽 스마트폰·AI 복습북 | AI&amp;디지털콘텐츠연구소">
+<meta name="twitter:image" content="https://dudgml1229-arch.github.io/eduon/senior-book/og-senior.jpg">
+<style>
+  :root{
+    color-scheme: light;
+    --cream:#FFF6EA;
+    --paper:#FFFCF6;
+    --ink:#2E2621;
+    --ink2:#5A4A3E;
+    --muted:#8B7767;
+    --accent:#B84E1C;
+    --accent-deep:#9C3F14;
+    --accent-soft:#FCE6D6;
+    --line:#EEDBC9;
+    --sage:#6F8B62;
+    --art-pos:50% 38%;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    color:var(--ink);
+    font-family:Pretendard, system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif;
+    background:
+      radial-gradient(120% 62% at 50% -10%, #FFEBD6 0%, rgba(255,235,214,0) 62%),
+      linear-gradient(178deg, #FFF8ED 0%, #FDF1E1 55%, #F7E9DA 100%);
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none; user-select:none;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 14% 16%, rgba(255,255,255,.85) 0 2px, transparent 3px),
+      radial-gradient(circle at 84% 10%, rgba(255,255,255,.8) 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 76% 78%, rgba(255,255,255,.65) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 88%, rgba(255,255,255,.7) 0 2px, transparent 3px);
+    opacity:.85;
+  }
+
+  /* ---------------- stage + book ---------------- */
+  .stage{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:12px 12px 2px;
+    padding-top:calc(12px + env(safe-area-inset-top));
+    perspective:1600px;
+    perspective-origin:50% 46%;
+    touch-action:pan-y;
+  }
+  .book{
+    position:relative;
+    width:100%;
+    max-width:460px;
+    height:100%;
+    max-height:840px;
+    transform-style:preserve-3d;
+    touch-action:pan-y;
+  }
+
+  .page{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:var(--paper);
+    border-radius:20px;
+    border:1px solid #F1DECB;
+    box-shadow:
+      0 22px 46px -22px rgba(120,80,45,.42),
+      0 3px 10px rgba(120,80,45,.10);
+    transform-origin:left center;
+    transform:rotateY(0deg);
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    opacity:0;
+    visibility:hidden;
+    transition:
+      transform .66s cubic-bezier(.22,.62,.34,1),
+      box-shadow .66s ease,
+      opacity .30s ease,
+      visibility .30s;
+    will-change:transform;
+  }
+  .page.is-current{ opacity:1; visibility:visible; z-index:3; }
+  .page.turn-out{
+    transform:rotateY(-88deg);
+    z-index:6;
+    box-shadow:-22px 10px 40px -16px rgba(110,70,40,.38);
+  }
+  .page.prep{
+    transition:none;
+    transform:rotateY(-88deg);
+    opacity:1;
+    visibility:visible;
+    z-index:6;
+  }
+  .page::after{
+    content:"";
+    position:absolute; inset:0;
+    pointer-events:none;
+    border-radius:20px;
+    background:linear-gradient(90deg, rgba(233,205,175,.28), rgba(255,255,255,0) 10%);
+  }
+
+  /* ---------------- illustration ---------------- */
+  .art{
+    position:relative;
+    flex:0 0 38%;
+    min-height:0;
+    overflow:hidden;
+    background:#F6E7D6;
+    flex-shrink:0;
+  }
+  .art img{
+    display:block;
+    width:100%; height:100%;
+    object-fit:cover;
+    object-position:var(--art-pos);
+  }
+  .art::after{
+    content:"";
+    position:absolute; inset:0;
+    box-shadow:inset 0 -20px 24px -20px rgba(110,75,45,.40);
+    pointer-events:none;
+  }
+
+  /* ---------------- text ---------------- */
+  .txt{
+    position:relative;
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+    padding:15px 18px 4px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    justify-content:center;
+    gap:9px;
+    text-align:left;
+  }
+
+  .tag{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    font-family:Pretendard, sans-serif;
+    font-size:13.5px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:var(--accent-deep);
+    background:var(--accent-soft);
+    border-radius:999px;
+    padding:5px 13px 6px;
+    white-space:nowrap;
+  }
+  .tag .ico{ font-size:14px; line-height:1; }
+
+  h2{
+    margin:0;
+    font-family:Jua, Pretendard, sans-serif;
+    font-weight:400;
+    font-size:clamp(22px, 5.95vw, 28px);
+    line-height:1.32;
+    letter-spacing:-.012em;
+    color:var(--ink);
+    word-break:keep-all;
+    text-wrap:balance;
+  }
+
+  .sub{
+    margin:0;
+    font-size:clamp(13px, 3.7vw, 16px);
+    font-weight:600;
+    line-height:1.5;
+    color:var(--muted);
+    word-break:keep-all;
+  }
+
+  ol.steps{
+    margin:3px 0 0;
+    padding:0;
+    list-style:none;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  ol.steps li:only-child{ gap:0; }
+  ol.steps li{
+    display:flex;
+    align-items:flex-start;
+    gap:10px;
+  }
+  .num{
+    flex:none;
+    width:30px; height:30px;
+    margin-top:1px;
+    border-radius:50%;
+    background:var(--accent);
+    color:#fff;
+    font-family:Jua, Pretendard, sans-serif;
+    font-size:16px;
+    line-height:1;
+    display:grid;
+    place-items:center;
+    box-shadow:0 4px 10px -6px rgba(150,60,20,.85);
+  }
+  .st{
+    font-size:clamp(17.5px, 4.95vw, 20.5px);
+    font-weight:500;
+    line-height:1.56;
+    letter-spacing:-.012em;
+    color:var(--ink);
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  .st b{
+    color:var(--accent-deep);
+    font-weight:800;
+  }
+  .st .say{
+    color:var(--sage);
+    font-weight:800;
+  }
+
+  /* page footer */
+  .pfoot{
+    flex:none;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:4px 20px 11px;
+    font-family:Pretendard, sans-serif;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:.01em;
+    color:#B6A294;
+  }
+  .pfoot .pn{
+    font-size:12px;
+    font-weight:800;
+    color:var(--accent);
+  }
+
+  /* ---------------- cover ---------------- */
+  .cover .art{ flex-basis:44%; }
+  .cover .txt{
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:8px;
+    padding:16px 20px 4px;
+  }
+  .kicker{
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.24em;
+    text-indent:.24em;
+    color:#C0906D;
+  }
+  .cover h1{
+    margin:0;
+    font-family:Jua, Pretendard, sans-serif;
+    font-weight:400;
+    line-height:1.16;
+    letter-spacing:-.015em;
+    word-break:keep-all;
+  }
+  .cover h1 .l1{
+    display:block;
+    font-size:clamp(17px, 4.6vw, 21px);
+    color:#7A5B45;
+  }
+  .cover h1 .l2{
+    display:block;
+    font-size:clamp(26px, 7.4vw, 34px);
+    color:var(--ink);
+    margin-top:3px;
+  }
+  .cover h1 .l3{
+    display:block;
+    font-size:clamp(30px, 8.6vw, 40px);
+    color:var(--accent);
+    margin-top:1px;
+  }
+  .rule{
+    display:flex; align-items:center; gap:8px;
+    width:min(74%, 230px);
+    margin:4px 0 2px;
+  }
+  .rule::before,.rule::after{
+    content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, rgba(228,190,158,0), rgba(228,190,158,1));
+  }
+  .rule::after{ background:linear-gradient(270deg, rgba(228,190,158,0), rgba(228,190,158,1)); }
+  .rule i{ width:6px; height:6px; border-radius:50%; background:#E2A47C; display:block; }
+  .cover .sub{
+    font-size:clamp(14px, 3.9vw, 16.5px);
+    font-weight:600;
+    color:#7A6555;
+    line-height:1.6;
+  }
+  .hint{
+    margin-top:4px;
+    font-size:12.5px;
+    font-weight:600;
+    color:#B99A82;
+    animation:bob 2.2s ease-in-out infinite;
+    transition:opacity .4s ease;
+  }
+  .hint b{ color:var(--accent); font-weight:800; }
+  .hint.gone{ opacity:0; animation:none; }
+  @keyframes bob{ 0%,100%{ transform:translateX(0); } 50%{ transform:translateX(6px); } }
+
+  /* ---------------- top controls ---------------- */
+  .topbar{
+    position:fixed;
+    top:calc(9px + env(safe-area-inset-top));
+    right:11px;
+    z-index:20;
+    display:flex;
+    align-items:center;
+    gap:7px;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    height:38px;
+    padding:0 13px 0 11px;
+    border-radius:999px;
+    border:1px solid rgba(236,206,182,.95);
+    background:rgba(255,255,255,.82);
+    -webkit-backdrop-filter:blur(6px);
+    backdrop-filter:blur(6px);
+    color:var(--accent-deep);
+    font-family:Pretendard, sans-serif;
+    font-size:13px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    line-height:1;
+    white-space:nowrap;
+    cursor:pointer;
+    box-shadow:0 6px 16px -10px rgba(140,90,50,.8);
+    transition:background .2s ease, color .2s ease, transform .15s ease, opacity .2s ease;
+  }
+  .chip .ico{ font-size:15px; line-height:1; }
+  .chip[hidden]{ display:none; }
+  .chip.on{
+    background:var(--accent);
+    border-color:var(--accent);
+    color:#fff;
+    box-shadow:0 8px 18px -8px rgba(170,70,20,.85);
+  }
+  .chip.on .ico{ animation:beat 1.9s ease-in-out infinite; }
+  @keyframes beat{ 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.18); } }
+  .chip.off{
+    color:#A08C7C;
+    background:rgba(255,255,255,.66);
+  }
+  .chip:active{ transform:scale(.96); }
+
+  /* ---------------- bottom bar ---------------- */
+  .bar{
+    flex:none;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:7px 14px calc(9px + env(safe-area-inset-bottom));
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:9px;
+  }
+  .navbtn{
+    height:54px;
+    min-width:96px;
+    flex:1 1 0;
+    max-width:150px;
+    border-radius:16px;
+    border:1.5px solid #EBC9B0;
+    background:#FFFFFF;
+    color:var(--accent-deep);
+    font-family:Pretendard, sans-serif;
+    font-size:18px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    padding:0 10px;
+    cursor:pointer;
+    box-shadow:0 8px 18px -12px rgba(150,90,50,.9);
+    transition:transform .14s ease, background .16s ease, opacity .16s ease;
+  }
+  .navbtn .ar{ font-size:19px; line-height:1; margin-top:-2px; }
+  .navbtn:active{ transform:scale(.97); background:#FFF2E6; }
+  .navbtn:disabled{ opacity:.3; cursor:default; box-shadow:none; background:#FFF9F2; }
+  .counter{
+    flex:none;
+    min-width:72px;
+    text-align:center;
+    font-family:Pretendard, sans-serif;
+    font-size:15px;
+    font-weight:700;
+    color:#9B8674;
+    letter-spacing:-.01em;
+    line-height:1.1;
+  }
+  .counter b{
+    display:inline-block;
+    font-size:23px;
+    font-weight:800;
+    color:var(--accent);
+    margin-right:1px;
+  }
+  .counter .of{ margin-left:4px; }
+
+  .sr{
+    position:absolute; width:1px; height:1px;
+    overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  /* ---------------- wide screens ---------------- */
+  @media (min-width:820px){
+    .stage{ padding:26px 40px 6px; padding-top:calc(26px + env(safe-area-inset-top)); }
+    .book{ max-width:1080px; height:min(78vh, 720px); max-height:none; }
+    .page{ flex-direction:row; border-radius:24px; }
+    .page::after{ border-radius:24px; }
+    .art, .cover .art{ flex:0 0 46%; height:100%; }
+    .txt{
+      flex:1 1 auto;
+      padding:34px 40px 10px;
+      gap:14px;
+      justify-content:center;
+      box-shadow:inset 18px 0 32px -28px rgba(130,90,55,.55);
+    }
+    .tag{ font-size:15px; padding:6px 16px 7px; }
+    .tag .ico{ font-size:16px; }
+    h2{ font-size:clamp(27px, 2.6vw, 34px); line-height:1.32; }
+    .sub{ font-size:clamp(15px, 1.35vw, 18px); }
+    ol.steps{ gap:14px; margin-top:6px; }
+    .num{ width:34px; height:34px; font-size:18px; }
+    .st{ font-size:clamp(18px, 1.6vw, 21px); line-height:1.62; }
+    .pfoot{
+      position:absolute;
+      left:46%; right:0; bottom:0;
+      padding:0 40px 14px;
+      font-size:12px;
+    }
+    .txt{ padding-bottom:34px; }
+    .pfoot .pn{ font-size:13px; }
+    .cover .txt{ padding:32px 40px 10px; gap:12px; }
+    .cover h1 .l1{ font-size:clamp(19px, 1.6vw, 24px); }
+    .cover h1 .l2{ font-size:clamp(30px, 2.9vw, 40px); }
+    .cover h1 .l3{ font-size:clamp(36px, 3.5vw, 48px); }
+    .cover .sub{ font-size:clamp(15px, 1.4vw, 19px); }
+    .hint{ font-size:14px; }
+    .bar{ max-width:1080px; padding-top:12px; }
+    .navbtn{ max-width:190px; font-size:19px; height:56px; }
+    .topbar{ right:26px; top:calc(22px + env(safe-area-inset-top)); }
+  }
+  @media (min-width:600px) and (orientation:portrait){
+    .book{ max-width:600px; max-height:940px; }
+    .bar{ max-width:600px; }
+  }
+
+  /* short phones */
+  @media (max-height:720px) and (max-width:819px){
+    .art{ flex-basis:34%; }
+    .cover .art{ flex-basis:40%; }
+    .txt{ padding:11px 16px 2px; gap:7px; }
+    h2{ font-size:21px; }
+    .sub{ font-size:13.2px; }
+    .st{ font-size:16.4px; line-height:1.54; }
+    .num{ width:26px; height:26px; font-size:14px; margin-top:1px; }
+    ol.steps{ gap:7px; }
+    .tag{ font-size:12.5px; padding:4px 11px 5px; }
+    .cover h1 .l1{ font-size:16px; }
+    .cover h1 .l2{ font-size:24px; }
+    .cover h1 .l3{ font-size:27px; }
+    .cover .sub{ font-size:13px; }
+    .hint{ font-size:11.5px; }
+    .navbtn{ height:48px; font-size:17px; }
+    .counter b{ font-size:21px; }
+    .pfoot{ padding:2px 16px 8px; font-size:10.5px; }
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    .stage{ padding:8px 20px 2px; }
+    .book{ max-width:none; }
+    .page{ flex-direction:row; }
+    .art, .cover .art{ flex-basis:42%; height:100%; }
+    .txt{ padding:14px 22px 4px; gap:8px; }
+    h2{ font-size:19px; }
+    .st{ font-size:15px; line-height:1.5; }
+    .bar{ padding-top:4px; padding-bottom:calc(6px + env(safe-area-inset-bottom)); }
+    .navbtn{ height:44px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .page{ transition:opacity .16s linear, visibility .16s; }
+    .page.turn-out, .page.prep{ transform:none; opacity:0; }
+    .hint{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="chip" id="read" type="button" aria-pressed="false" title="이 쪽 내용을 소리 내어 읽어 줍니다">
+    <span class="ico" aria-hidden="true">🔊</span><span class="label">읽어 주기</span>
+  </button>
+  <button class="chip" id="sound" type="button" aria-pressed="true" title="쪽 넘기는 소리를 켜고 끕니다">
+    <span class="ico" aria-hidden="true">🔔</span><span class="label">소리</span>
+  </button>
+</div>
+
+<main class="stage" id="stage">
+  <div class="book" id="book" role="group" aria-roledescription="복습 책자" aria-label="내 손안의 스마트폰 AI 왕초보 복습북">
+
+    <!-- 1 · 표지 -->
+    <article class="page cover is-current" data-title="표지">
+      <div class="art" style="--art-pos:50% 32%"><img src="p1.jpg" alt="따뜻한 방에서 스마트폰을 두 손으로 들고 환하게 웃는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="kicker">어르신 수업 책자</span>
+        <h1>
+          <span class="l1">내 손안의</span>
+          <span class="l2">스마트폰·AI</span>
+          <span class="l3">왕초보 복습북</span>
+        </h1>
+        <span class="rule" aria-hidden="true"><i></i></span>
+        <p class="sub">언제든 꺼내 보는<br>나만의 수업 책자</p>
+        <p class="hint" id="hint">살짝 밀거나 <b>오른쪽</b>을 누르세요 →</p>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">1쪽</span></div>
+    </article>
+
+    <!-- 2 · 화면 -->
+    <article class="page" data-title="화면 자동꺼짐 시간 늘리기">
+      <div class="art" style="--art-pos:50% 40%"><img src="p2.jpg" alt="스마트폰 화면의 설정 목록과 톱니바퀴, 시계 모양을 가리키는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">⚙️</span>화면</span>
+        <h2>화면 자동꺼짐<br>시간 늘리기</h2>
+        <p class="sub">수업 중에 화면이 자꾸 꺼지지 않게 하는 법</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st"><b>설정</b>(톱니바퀴)을 누릅니다</span></li>
+          <li><span class="num">2</span><span class="st"><b>디스플레이</b>를 고릅니다</span></li>
+          <li><span class="num">3</span><span class="st"><b>화면 자동 꺼짐 시간</b>에서 5분 또는 10분을 고릅니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">2쪽</span></div>
+    </article>
+
+    <!-- 3 · 통신 -->
+    <article class="page" data-title="와이파이 연결하기">
+      <div class="art" style="--art-pos:50% 38%"><img src="p3.jpg" alt="부채꼴 와이파이 표시와 공유기를 보며 스마트폰을 보는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">📶</span>통신</span>
+        <h2>와이파이(Wi-Fi)<br>연결하기</h2>
+        <p class="sub">요금 걱정 없이 인터넷 쓰는 법</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">화면 <b>맨 위에서 아래로</b> 쓸어내립니다</span></li>
+          <li><span class="num">2</span><span class="st"><b>부채꼴 와이파이 아이콘</b>을 길게 누릅니다</span></li>
+          <li><span class="num">3</span><span class="st">사용할 <b>와이파이 이름</b>을 누릅니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">3쪽</span></div>
+    </article>
+
+    <!-- 4 · 카톡 -->
+    <article class="page" data-title="손주 사진 저장하고 크게 보기">
+      <div class="art" style="--art-pos:50% 42%"><img src="p4.jpg" alt="소파에 앉아 손주 사진을 보며 환하게 웃는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">💬</span>카톡</span>
+        <h2>손주 사진 저장하고<br>크게 보기</h2>
+        <p class="sub">카카오톡 활용 꿀팁</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">받은 <b>사진을 한 번</b> 누릅니다</span></li>
+          <li><span class="num">2</span><span class="st">왼쪽 아래 <b>‘↓ 저장’</b>을 누릅니다</span></li>
+          <li><span class="num">3</span><span class="st"><b>두 손가락을 벌려</b> 크게 봅니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">4쪽</span></div>
+    </article>
+
+    <!-- 5 · 안전 -->
+    <article class="page" data-title="모르는 링크 절대 누르지 않기">
+      <div class="art" style="--art-pos:50% 36%"><img src="p5.jpg" alt="파란 링크 모양 앞에서 손바닥을 들어 멈추라는 손짓을 하는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">🛡️</span>안전</span>
+        <h2>모르는 링크<br>절대 누르지 않기</h2>
+        <p class="sub">보이스피싱 · 스미싱 예방 핵심</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">모르는 번호가 보낸 <b>파란 인터넷 주소(링크)</b>는 절대 누르지 않습니다</span></li>
+          <li><span class="num">2</span><span class="st">가족이 돈을 요구하면 꼭 <b>직접 전화</b>해 확인합니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">5쪽</span></div>
+    </article>
+
+    <!-- 6 · AI 시작 -->
+    <article class="page" data-title="타자 대신 말로 질문하기">
+      <div class="art" style="--art-pos:50% 34%"><img src="p6.jpg" alt="부엌 식탁에서 스마트폰을 들고 마이크 모양을 보며 말하는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">🎤</span>AI 시작</span>
+        <h2>타자 대신<br>말로 질문하기</h2>
+        <p class="sub">마이크 버튼으로 AI에게 말 거는 법</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">입력창 옆 <b>마이크 버튼</b>을 누릅니다</span></li>
+          <li><span class="num">2</span><span class="st"><span class="say">“오늘 날씨 알려줘”</span>처럼 편하게 말합니다</span></li>
+          <li><span class="num">3</span><span class="st">글씨가 써지면 <b>전송</b>을 누릅니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">6쪽</span></div>
+    </article>
+
+    <!-- 7 · AI 글쓰기 -->
+    <article class="page" data-title="10초 만에 예쁜 안부 문자 쓰기">
+      <div class="art" style="--art-pos:50% 38%"><img src="p7.jpg" alt="편지 같은 화면을 보며 가슴에 손을 얹고 미소 짓는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">✍️</span>AI 글쓰기</span>
+        <h2>10초 만에<br>예쁜 안부 문자 쓰기</h2>
+        <p class="sub">생일 · 명절 인사말 부탁하기</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">AI에게 <span class="say">“가족에게 보낼 따뜻한 주말 안부 문자 써줘”</span>라고 말합니다</span></li>
+          <li><span class="num">2</span><span class="st">나온 글을 <b>길게 눌러</b> ‘복사’를 누릅니다</span></li>
+          <li><span class="num">3</span><span class="st">카톡에 <b>‘붙여넣기’</b> 합니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">7쪽</span></div>
+    </article>
+
+    <!-- 8 · AI 눈 -->
+    <article class="page" data-title="약 봉투 사진 찍어 물어보기">
+      <div class="art" style="--art-pos:50% 42%"><img src="p8.jpg" alt="약 봉투를 스마트폰으로 찍으며 돋보기로 알약을 확인하는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">📷</span>AI 눈</span>
+        <h2>약 봉투 · 작은 글씨<br>사진 찍어 물어보기</h2>
+        <p class="sub">대신 읽어 주고 설명해 주기</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">약 봉투나 안내문 <b>사진을 찍습니다</b></span></li>
+          <li><span class="num">2</span><span class="st">AI 창에 <b>사진을 올립니다</b></span></li>
+          <li><span class="num">3</span><span class="st"><span class="say">“하루에 몇 번 먹는지 큰 글씨로 알려줘”</span> 하고 묻습니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">8쪽</span></div>
+    </article>
+
+    <!-- 9 · AI 일상 -->
+    <article class="page" data-title="오늘의 요리·나들이 계획 짜기">
+      <div class="art" style="--art-pos:50% 34%"><img src="p9.jpg" alt="부엌에서 두부와 계란을 보며 요리와 산책 코스를 생각하는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">🍲</span>AI 일상</span>
+        <h2>오늘의 요리 ·<br>나들이 계획 짜기</h2>
+        <p class="sub">심심할 때 말벗이자 비서로 쓰기</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st"><span class="say">“냉장고에 두부랑 계란 있는데 반찬 추천해 줘”</span></span></li>
+          <li><span class="num">2</span><span class="st"><span class="say">“가까운 산책 나들이 코스 알려줘”</span> 하고 물어봅니다</span></li>
+          <li><span class="num">3</span><span class="st">이렇게 <b>날마다</b> 하나씩 써 봅니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">9쪽</span></div>
+    </article>
+
+    <!-- 10 · 번역 -->
+    <article class="page" data-title="홈버튼 길게 눌러 번역하기">
+      <div class="art" style="--art-pos:50% 40%"><img src="p10.jpg" alt="빵집 앞에서 번역 화면을 보며 기뻐하는 어르신" decoding="async"></div>
+      <div class="txt">
+        <span class="tag"><span class="ico" aria-hidden="true">🌏</span>번역</span>
+        <h2>홈버튼 길게 눌러<br>번역하기</h2>
+        <p class="sub">외국어 간판 · 안내문 바로 번역하는 법</p>
+        <ol class="steps">
+          <li><span class="num">1</span><span class="st">외국어 화면이나 카메라가 켜진 상태에서 맨 아래 가운데 <b>홈버튼</b>(또는 하단 바)을 길게 누릅니다</span></li>
+          <li><span class="num">2</span><span class="st">오른쪽 아래 <b>‘번역’</b> 글자를 누릅니다</span></li>
+          <li><span class="num">3</span><span class="st">화면 전체가 <b>한국어로 바로</b> 번역됩니다</span></li>
+        </ol>
+      </div>
+      <div class="pfoot"><span>AI&amp;디지털콘텐츠연구소</span><span class="pn">10쪽</span></div>
+    </article>
+
+  </div>
+</main>
+
+<footer class="bar">
+  <button class="navbtn" id="prev" type="button" aria-label="이전 쪽"><span class="ar" aria-hidden="true">‹</span>이전</button>
+  <div class="counter"><b id="cur">1</b><span class="of">/ <span id="total">10</span></span></div>
+  <button class="navbtn" id="next" type="button" aria-label="다음 쪽">다음<span class="ar" aria-hidden="true">›</span></button>
+</footer>
+
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
+  var stage = document.getElementById('stage');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var soundBtn = document.getElementById('sound');
+  var readBtn = document.getElementById('read');
+  var hint = document.getElementById('hint');
+  var curEl = document.getElementById('cur');
+  var live = document.getElementById('live');
+  var TOTAL = pages.length;
+  var idx = 0;
+  var animating = false;
+  var queued = 0;
+  var timer = null;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){}
+  var DUR = reduce ? 160 : 660;
+
+  /* ---------- page counter ---------- */
+  function paint(){
+    curEl.textContent = String(idx + 1);
+    prevBtn.disabled = (idx === 0);
+    var last = (idx === TOTAL - 1);
+    nextBtn.disabled = false;
+    nextBtn.innerHTML = last
+      ? '<span class="ar" aria-hidden="true">↺</span>처음으로'
+      : '다음<span class="ar" aria-hidden="true">›</span>';
+    nextBtn.setAttribute('aria-label', last ? '첫 쪽으로 돌아가기' : '다음 쪽');
+    var label = pages[idx].getAttribute('data-title') || '';
+    live.textContent = (idx + 1) + '쪽 · ' + label;
+  }
+
+  function hardReset(el){
+    el.style.transition = 'none';
+    el.classList.remove('turn-out');
+    el.classList.remove('prep');
+    el.classList.remove('is-current');
+    el.style.transform = 'rotateY(0deg)';
+    el.style.zIndex = '';
+    void el.offsetWidth;
+    el.style.transition = '';
+  }
+
+  function goTo(n){
+    n = Math.max(0, Math.min(TOTAL - 1, n));
+    if(animating){
+      /* 넘기는 중에 또 누르면 한 쪽씩 이어서 넘긴다 */
+      queued += (n > idx ? 1 : -1);
+      queued = Math.max(-4, Math.min(4, queued));
+      return;
+    }
+    if(n === idx) return;
+    var forward = n > idx;
+    var cur = pages[idx];
+    var nxt = pages[n];
+    animating = true;
+    if(hint) hint.classList.add('gone');
+    stopRead();
+    turnSound();
+
+    if(forward){
+      nxt.classList.add('is-current');
+      nxt.style.zIndex = '4';
+      cur.style.zIndex = '6';
+      void nxt.offsetWidth;
+      cur.classList.add('turn-out');
+    } else {
+      nxt.classList.add('is-current');
+      nxt.classList.add('prep');
+      nxt.style.zIndex = '6';
+      requestAnimationFrame(function(){
+        requestAnimationFrame(function(){
+          nxt.classList.remove('prep');
+        });
+      });
+    }
+    idx = n;
+    paint();
+    prefetchAudio(n + 1); prefetchAudio(n + 2);
+
+    window.clearTimeout(timer);
+    timer = window.setTimeout(function(){
+      hardReset(cur);
+      if(!forward){
+        nxt.classList.remove('prep');
+        nxt.style.zIndex = '';
+      }
+      animating = false;
+      if(queued){
+        var q = queued;
+        queued = 0;
+        goTo(idx + q);
+      }
+    }, DUR + 80);
+  }
+
+  /* ---------- 페이지 넘김 소리: audio/flip.wav 파일 재생 ---------- */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var ac = null;
+  var noiseBuf = null;
+  var muted = false;
+  try { muted = window.localStorage.getItem('senior-book-muted') === '1'; } catch(e){}
+
+  var ICON_BELL = '<span class="ico" aria-hidden="true">🔔</span>';
+  var ICON_MUTE = '<span class="ico" aria-hidden="true">🔕</span>';
+  function renderSound(){
+    soundBtn.classList.toggle('off', muted);
+    soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+    soundBtn.innerHTML = (muted ? ICON_MUTE : ICON_BELL) + '<span class="label">' + (muted ? '소리 꺼짐' : '소리') + '</span>';
+    soundBtn.setAttribute('aria-label', muted ? '쪽 넘기는 소리 켜기' : '쪽 넘기는 소리 끄기');
+  }
+
+  function audio(){
+    if(!AC) return null;
+    if(!ac){
+      try { ac = new AC(); } catch(e){ return null; }
+    }
+    if(ac.state === 'suspended'){ try { ac.resume(); } catch(e){} }
+    return ac;
+  }
+
+  /* 실제 오디오 파일이 재생되면 그쪽을 쓰고, 실패할 때만 아래 합성음으로 넘어간다 */
+  var flipAudio = null;
+  try{
+    flipAudio = new Audio('audio/flip.wav');
+    flipAudio.preload = 'auto';
+    flipAudio.volume = 1;
+  }catch(e){ flipAudio = null; }
+
+  function turnSound(){
+    if(muted) return;
+    if(flipAudio){
+      try{
+        flipAudio.currentTime = 0;
+        var pr = flipAudio.play();
+        if(pr && typeof pr.catch === 'function'){
+          pr.catch(function(){ flipSynth(); });
+        }
+        return;
+      }catch(e){}
+    }
+    flipSynth();
+  }
+
+  function flipSynth(){
+    var c = audio();
+    if(!c) return;
+    try{
+      if(!noiseBuf){
+        var len = Math.floor(c.sampleRate * 0.34);
+        noiseBuf = c.createBuffer(1, len, c.sampleRate);
+        var data = noiseBuf.getChannelData(0);
+        for(var i = 0; i < len; i++){
+          var k = i / len;
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 1.7);
+        }
+      }
+      var src = c.createBufferSource();
+      src.buffer = noiseBuf;
+      var bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 0.9;
+      var g = c.createGain();
+      var t = c.currentTime + 0.01;
+      bp.frequency.setValueAtTime(2600, t);
+      bp.frequency.exponentialRampToValueAtTime(680, t + 0.30);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07, t + 0.035);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+      src.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t); src.stop(t + 0.35);
+    }catch(e){}
+  }
+
+  soundBtn.addEventListener('click', function(){
+    muted = !muted;
+    try { window.localStorage.setItem('senior-book-muted', muted ? '1' : '0'); } catch(e){}
+    renderSound();
+    if(!muted) turnSound();
+  });
+
+  /* ---------- 읽어 주기: audio/p{n}.mp3 실제 오디오 파일 재생 ---------- */
+  var synth = window.speechSynthesis;
+  var canSynth = !!(synth && typeof window.SpeechSynthesisUtterance === 'function');
+  var reading = false;
+  var readAudio = null;
+
+  function renderRead(){
+    readBtn.classList.toggle('on', reading);
+    readBtn.setAttribute('aria-pressed', reading ? 'true' : 'false');
+    readBtn.querySelector('.label').textContent = reading ? '멈추기' : '읽어 주기';
+  }
+
+  function releaseReadAudio(){
+    if(!readAudio) return;
+    var a = readAudio;
+    readAudio = null;
+    try{
+      a.onended = null; a.onerror = null;
+      a.pause(); a.currentTime = 0;
+    }catch(e){}
+  }
+
+  function stopRead(){
+    releaseReadAudio();
+    if(canSynth){ try { synth.cancel(); } catch(e){} }
+    if(reading){ reading = false; renderRead(); }
+  }
+
+  /* 다음 쪽 소리를 미리 받아 두어 재생이 늦지 않게 한다 */
+  function prefetchAudio(n){
+    if(n < 1 || n > TOTAL) return;
+    try{
+      var a = new Audio();
+      a.preload = 'auto';
+      a.src = 'audio/p' + n + '.mp3';
+    }catch(e){}
+  }
+
+  function pageText(el){
+    var parts = [];
+    var h = el.querySelector('h1, h2');
+    if(h) parts.push(h.textContent.replace(/\s+/g, ' ').trim());
+    var sub = el.querySelector('.sub');
+    if(sub) parts.push(sub.textContent.replace(/\s+/g, ' ').trim());
+    var steps = el.querySelectorAll('.st');
+    for(var i = 0; i < steps.length; i++){
+      parts.push((i + 1) + '번. ' + steps[i].textContent.replace(/\s+/g, ' ').trim());
+    }
+    return parts.join('. ');
+  }
+
+  function speakFallback(){
+    if(!canSynth) return;
+    try{
+      var u = new SpeechSynthesisUtterance(pageText(pages[idx]));
+      u.lang = 'ko-KR';
+      u.rate = 0.88;
+      u.pitch = 1;
+      u.onend = function(){ reading = false; renderRead(); };
+      u.onerror = function(){ reading = false; renderRead(); };
+      reading = true;
+      renderRead();
+      synth.cancel();
+      synth.speak(u);
+    }catch(e){
+      reading = false;
+      renderRead();
+    }
+  }
+
+  function startRead(){
+    if(reading){ stopRead(); return; }
+    var a;
+    try{
+      a = new Audio('audio/p' + (idx + 1) + '.mp3');
+      a.preload = 'auto';
+      a.volume = 1;
+    }catch(e){ speakFallback(); return; }
+
+    var failed = false;
+    function fail(){
+      if(failed || readAudio !== a) return;  /* 이미 멈췄거나 다른 쪽으로 바뀐 뒤에는 폴백하지 않는다 */
+      failed = true;
+      releaseReadAudio();
+      reading = false;
+      renderRead();
+      speakFallback();
+    }
+
+    readAudio = a;
+    reading = true;
+    renderRead();
+    a.onended = function(){
+      if(readAudio === a){ readAudio = null; }
+      reading = false;
+      renderRead();
+    };
+    a.onerror = fail;
+
+    var p = a.play();
+    if(p && typeof p.then === 'function'){ p.catch(fail); }
+  }
+
+  readBtn.hidden = false;
+  readBtn.addEventListener('click', startRead);
+
+  /* ---------- buttons ---------- */
+  prevBtn.addEventListener('click', function(){ goTo(idx - 1); });
+  nextBtn.addEventListener('click', function(){
+    if(idx === TOTAL - 1){ goTo(0); } else { goTo(idx + 1); }
+  });
+
+  /* ---------- swipe + edge tap ---------- */
+  var drag = null;
+
+  stage.addEventListener('pointerdown', function(e){
+    if(animating) return;
+    if(e.target.closest && e.target.closest('button')) return;
+    drag = { x:e.clientX, y:e.clientY, t:Date.now(), moved:false };
+  });
+
+  stage.addEventListener('pointermove', function(e){
+    if(!drag) return;
+    var dx = e.clientX - drag.x;
+    var dy = e.clientY - drag.y;
+    if(Math.abs(dx) > 8 || Math.abs(dy) > 8) drag.moved = true;
+    if(Math.abs(dx) > Math.abs(dy) + 4){
+      var p = Math.max(-80, Math.min(80, dx));
+      var el = pages[idx];
+      el.style.transition = 'none';
+      el.style.transform = 'translateX(' + (p * 0.10) + 'px) rotateY(' + (p * 0.16) + 'deg)';
+    }
+  });
+
+  function settle(){
+    var el = pages[idx];
+    el.style.transform = '';
+    el.style.transition = '';
+  }
+
+  stage.addEventListener('pointerup', function(e){
+    if(!drag) return;
+    var d = drag;
+    drag = null;
+    var dx = e.clientX - d.x;
+    var dy = e.clientY - d.y;
+    settle();
+    if(Math.abs(dx) > Math.abs(dy) + 8 && Math.abs(dx) > 55){
+      goTo(dx < 0 ? idx + 1 : idx - 1);
+      return;
+    }
+    if(!d.moved && Date.now() - d.t < 650){
+      var r = stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width;
+      if(x > 0.72) goTo(idx + 1);
+      else if(x < 0.28) goTo(idx - 1);
+    }
+  });
+
+  stage.addEventListener('pointercancel', function(){
+    if(!drag) return;
+    drag = null;
+    settle();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === 'PageDown'){
+      e.preventDefault(); goTo(idx + 1);
+    } else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){
+      e.preventDefault(); goTo(idx - 1);
+    } else if(e.key === 'Home'){
+      e.preventDefault(); stopRead(); goTo(0);
+    } else if(e.key === 'End'){
+      e.preventDefault(); goTo(TOTAL - 1);
+    }
+  });
+
+  renderSound();
+  renderRead();
+  paint();
+  prefetchAudio(1); prefetchAudio(2);
+})();
+</script>
+</body>
+</html>
