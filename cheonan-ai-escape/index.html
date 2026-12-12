@@ -4,22 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>스마트 행정실의 비밀 코드</title>
-<meta property="og:title" content="스마트 행정실의 비밀 코드 · 천안시청 AI 스마트워커 방탈출">
-<meta property="og:description" content="실무 AI 활용 미션 3가지를 해결하고 행정실에서 탈출하세요.">
+<meta property="og:title" content="스마트 행정실의 비밀 코드 | 천안시청 AI 스마트워커">
+<meta property="og:description" content="초급·중급·고급 3단계 실무 AI 방탈출 게임 (S·A·B 등급 평가)">
+<meta property="og:image" content="https://dudgml1229-arch.github.io/eduon/cheonan-ai-escape/hero-ai-lock.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <style>
   :root {
-    --bg: #081e22;
-    --bg-grid: rgba(45, 130, 140, 0.14);
-    --surface: #0e2c32;
-    --surface-2: #123840;
-    --border: rgba(86, 185, 196, 0.25);
-    --text: #eef7f8;
-    --text-muted: #9bc0c5;
-    --accent: #f4a634;
-    --accent-hover: #ffb84d;
-    --accent-text: #111b1d;
-    --ok: #5be4a8;
-    --danger: #ff6b6b;
+    --bg-top: #cfe2ff;
+    --bg-mid: #e4dcff;
+    --bg-bot: #fde8d7;
+    --text: #182238;
+    --text-muted: #4b5a75;
+    --primary: #2563eb;
+    --primary-2: #4f46e5;
+    --gold: #f59e0b;
+    --gold-soft: #fef3c7;
+    --ok: #059669;
+    --ok-soft: #d1fae5;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --shadow-lg: 0 20px 44px rgba(30, 50, 104, 0.16);
+    --shadow-sm: 0 4px 12px rgba(30, 50, 104, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg-top: #0f172a;
+      --bg-mid: #171e3a;
+      --bg-bot: #1f1b33;
+      --text: #f1f5ff;
+      --text-muted: #b4c2de;
+      --primary: #5b8cff;
+      --primary-2: #7c6cff;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.18);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.18);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,399 +53,598 @@
     margin: 0;
     padding: 0;
     min-height: 100%;
-    background-color: var(--bg);
-    background-image:
-      linear-gradient(var(--bg-grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
-    background-size: 40px 40px;
     color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-    line-height: 1.5;
+    line-height: 1.55;
+    background: linear-gradient(155deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+    background-attachment: fixed;
   }
 
   .wrap {
-    max-width: 640px;
+    position: relative;
+    z-index: 1;
+    max-width: 600px;
     margin: 0 auto;
-    padding: 24px 20px calc(36px + env(safe-area-inset-bottom));
+    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
 
-  .eyebrow {
-    text-align: center;
-    font-size: 13px;
-    letter-spacing: 0.14em;
-    color: var(--accent);
-    margin-bottom: 16px;
-    font-weight: 600;
+  .screen { display: none; animation: fadeUp 0.3s ease; }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Door SVG Stage */
-  .door-stage {
-    width: 196px;
-    height: 230px;
-    margin: 0 auto 22px;
-    position: relative;
+  @keyframes floatSlow {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
   }
 
-  .door-frame {
-    width: 100%;
-    height: 100%;
-    border: 2px solid rgba(118, 200, 210, 0.45);
-    border-radius: 14px;
-    background: #061316;
-    position: relative;
+  /* Hero Card */
+  .hero-card {
+    background: linear-gradient(180deg, #f3f7ff 0%, #eef2ff 100%);
+    border: 2px solid rgba(59, 130, 246, 0.25);
+    border-radius: 28px;
     overflow: hidden;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(32, 118, 128, 0.2);
-  }
-
-  .door-leaf {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 50%;
-    background: linear-gradient(180deg, #16444c 0%, #0e3036 100%);
-    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .door-leaf.left {
-    left: 0;
-    border-right: 1px solid rgba(120, 210, 220, 0.3);
-  }
-  .door-leaf.right {
-    right: 0;
-    border-left: 1px solid rgba(120, 210, 220, 0.3);
-  }
-
-  .door-frame.open .door-leaf.left {
-    transform: translateX(-92%);
-  }
-  .door-frame.open .door-leaf.right {
-    transform: translateX(92%);
-  }
-
-  .door-lock-pad {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 28px;
-    height: 44px;
-    border-radius: 7px;
-    background: #0a2024;
-    border: 1.5px solid rgba(120, 210, 220, 0.45);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    z-index: 2;
-    transition: opacity 0.4s ease;
-  }
-  .door-frame.open .door-lock-pad {
-    opacity: 0;
-  }
-  .door-lock-bar {
-    width: 12px;
-    height: 2px;
-    background: rgba(155, 192, 197, 0.65);
-    border-radius: 2px;
-  }
-
-  .status-led {
-    position: absolute;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 14px var(--accent), 0 0 28px rgba(244, 166, 52, 0.6);
-    z-index: 3;
-    transition: background 0.5s ease, box-shadow 0.5s ease;
-  }
-  .door-frame.open .status-led {
-    background: var(--ok);
-    box-shadow: 0 0 16px var(--ok), 0 0 32px rgba(91, 228, 168, 0.75);
-  }
-
-  h1.title {
-    font-family: 'Do Hyeon', 'Black Han Sans', 'Pretendard', sans-serif;
-    font-size: clamp(30px, 6.5vw, 42px);
+    box-shadow: var(--shadow-lg);
     text-align: center;
-    margin: 0 0 12px;
-    letter-spacing: -0.01em;
-    font-weight: 700;
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero-card {
+      background: linear-gradient(180deg, #1b2544 0%, #182038 100%);
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+  }
+
+  .hero-banner {
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    padding: 13px 18px;
     color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
   }
 
-  .subtitle {
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 15px;
-    margin: 0 auto 22px;
-    max-width: 440px;
+  .hero-body {
+    padding: 20px 18px 22px;
+  }
+
+  .illust-box {
+    width: 136px;
+    height: 136px;
+    margin: 0 auto 10px;
+    animation: floatSlow 3.6s ease-in-out infinite;
+  }
+
+  .title {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    font-size: clamp(24px, 5.8vw, 31px);
+    line-height: 1.22;
+    margin: 0 0 8px;
+    color: var(--text);
     word-break: keep-all;
   }
 
-  .meta-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px 22px;
-    font-size: 13.5px;
+  .subtitle {
+    font-size: 14px;
     color: var(--text-muted);
-    margin-bottom: 28px;
+    margin: 0 auto 16px;
+    max-width: 420px;
+    word-break: keep-all;
   }
-  .meta-row strong {
-    color: var(--accent);
-    font-weight: 700;
+
+  /* Difficulty Picker Cards */
+  .diff-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .diff-card {
+    width: 100%;
+    border-radius: 18px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-align: left;
+  }
+  .diff-card:active { transform: scale(0.98); }
+  .diff-card.locked {
+    opacity: 0.58;
+    cursor: not-allowed;
+    filter: grayscale(0.25);
+  }
+
+  .diff-card.d-easy {
+    background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 100%);
+    border: 2px solid #60a5fa;
+    color: #1e3a8a;
+  }
+  .diff-card.d-medium {
+    background: linear-gradient(135deg, #ffedd5 0%, #fff7ed 100%);
+    border: 2px solid #fb923c;
+    color: #7c2d12;
+  }
+  .diff-card.d-hard {
+    background: linear-gradient(135deg, #ede9fe 0%, #f5f3ff 100%);
+    border: 2px solid #8b5cf6;
+    color: #3b0764;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .diff-card.d-easy { background: rgba(37, 99, 235, 0.28); border-color: #60a5fa; color: #dbeafe; }
+    .diff-card.d-medium { background: rgba(234, 88, 12, 0.28); border-color: #fb923c; color: #ffedd5; }
+    .diff-card.d-hard { background: rgba(124, 58, 237, 0.28); border-color: #a78bfa; color: #ede9fe; }
+  }
+
+  .diff-left { display: flex; flex-direction: column; gap: 2px; }
+  .diff-name {
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 16.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .diff-desc {
+    font-size: 12.5px;
+    opacity: 0.85;
+    word-break: keep-all;
+  }
+  .diff-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .best-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: #182238;
+  }
+  .diff-go {
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .rule-mini {
+    font-size: 12px;
+    color: var(--text-muted);
+    word-break: keep-all;
   }
 
   .btn-primary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--accent);
-    color: var(--accent-text);
+    gap: 6px;
     border: none;
-    border-radius: 12px;
-    padding: 15px 34px;
-    font-size: 16.5px;
+    border-radius: 15px;
+    padding: 13px 22px;
+    font-size: 15px;
     font-weight: 700;
-    cursor: pointer;
-    margin: 0 auto;
-    transition: transform 0.12s ease, background 0.15s ease;
     font-family: inherit;
+    color: #ffffff;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.14s ease;
   }
-  .btn-primary:hover { background: var(--accent-hover); }
   .btn-primary:active { transform: scale(0.97); }
-  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary.full { width: 100%; }
 
   .btn-ghost {
-    background: transparent;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1.5px solid #f59e0b;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 13px;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
     font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
   }
-  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+  @media (prefers-color-scheme: dark) {
+    .btn-ghost { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(251, 191, 36, 0.5); }
+  }
 
-  /* Screen switching */
-  .screen { display: none; }
-  .screen.active { display: block; animation: fadeIn 0.3s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1.5px solid rgba(59, 130, 246, 0.35);
+    background: #e0e7ff;
+    color: #1e3a8a;
+    border-radius: 15px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .btn-secondary { background: rgba(99, 102, 241, 0.22); color: #e0e7ff; }
+  }
 
-  /* Progress header */
+  /* Colored Dark Navy HUD - Single line guaranteed */
   .hud {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 18px;
+    gap: 6px;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #1e3268 0%, #2a3f85 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow-lg);
   }
-  .steps {
+
+  .step-tabs {
     display: flex;
-    gap: 8px;
-    flex: 1;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
   }
-  .step-pill {
-    flex: 1;
-    height: 7px;
-    border-radius: 999px;
+
+  .step-tab {
+    border: 1px solid rgba(255, 255, 255, 0.22);
     background: rgba(255, 255, 255, 0.12);
-    transition: background 0.3s ease;
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 999px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s ease;
   }
-  .step-pill.done { background: var(--ok); }
-  .step-pill.now { background: var(--accent); }
+  .step-tab.locked { opacity: 0.45; cursor: not-allowed; }
+  .step-tab.done {
+    background: #10b981;
+    border-color: #34d399;
+    color: #ffffff;
+  }
+  .step-tab.now {
+    background: #fbbf24;
+    border-color: #fde68a;
+    color: #451a03;
+  }
 
-  .timer {
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .lvl-pill {
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .life-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px 7px;
+    border-radius: 999px;
+    background: rgba(254, 202, 202, 0.22);
+    border: 1px solid rgba(252, 165, 165, 0.45);
+    color: #fecaca;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .timer-pill {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 13px;
-    color: var(--text-muted);
-    background: var(--surface);
-    padding: 5px 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.16);
+    padding: 4px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
   }
 
-  /* Mission Card */
+  /* Mission Cards */
   .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 22px 18px;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    border-radius: 26px;
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .card.theme-blue { background: #eff5ff; border: 2px solid #bfdbfe; }
+  .card.theme-purple { background: #f5f3ff; border: 2px solid #ddd6fe; }
+  .card.theme-mint { background: #ecfdf5; border: 2px solid #a7f3d0; }
+  @media (prefers-color-scheme: dark) {
+    .card.theme-blue { background: #17233e; border-color: #2b4785; }
+    .card.theme-purple { background: #1e1b3a; border-color: #45378a; }
+    .card.theme-mint { background: #132924; border-color: #21614d; }
+  }
+
+  .card-header {
+    padding: 15px 17px;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .theme-blue .card-header { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); }
+  .theme-purple .card-header { background: linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%); }
+  .theme-mint .card-header { background: linear-gradient(135deg, #059669 0%, #10b981 100%); }
+
+  .mission-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
   }
 
   .mission-badge {
     display: inline-block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
-    color: var(--accent);
-    background: rgba(244, 166, 52, 0.14);
-    border: 1px solid rgba(244, 166, 52, 0.35);
-    padding: 4px 10px;
-    border-radius: 999px;
-    margin-bottom: 10px;
+    opacity: 0.92;
+    letter-spacing: 0.03em;
   }
 
   .mission-title {
-    font-size: 20px;
-    font-weight: 700;
-    margin: 0 0 8px;
+    font-family: 'Pretendard', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-size: 18px;
+    margin: 2px 0 0;
+    color: #ffffff;
+    line-height: 1.25;
     word-break: keep-all;
   }
+
+  .card-body { padding: 17px 17px 19px; }
 
   .mission-desc {
-    font-size: 14.5px;
+    font-size: 14px;
     color: var(--text-muted);
-    margin: 0 0 18px;
+    margin: 0 0 14px;
     word-break: keep-all;
   }
+  .mission-desc strong { color: var(--text); }
 
-  .options {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
+  /* Colored Option Boxes */
+  .options { display: flex; flex-direction: column; gap: 9px; }
 
   .opt-btn {
+    width: 100%;
     text-align: left;
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
-    border-radius: 12px;
-    padding: 14px 15px;
-    color: var(--text);
-    font-size: 14.5px;
-    line-height: 1.5;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    border-radius: 15px;
+    padding: 13px 14px;
+    font-size: 13.8px;
     font-family: inherit;
+    line-height: 1.48;
+    color: var(--text);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.16s ease;
     word-break: keep-all;
   }
-  .opt-btn:hover { border-color: rgba(244, 166, 52, 0.65); }
-  .opt-btn:active { transform: scale(0.99); }
-  .opt-btn.selected {
-    border-color: var(--accent);
-    background: rgba(244, 166, 52, 0.14);
-  }
-  .opt-btn.correct {
-    border-color: var(--ok);
-    background: rgba(91, 228, 168, 0.14);
-  }
-  .opt-btn.wrong {
-    border-color: var(--danger);
-    background: rgba(255, 107, 107, 0.14);
+  .theme-blue .opt-btn:nth-child(1) { background: #dbeafe; border: 1.5px solid #93c5fd; }
+  .theme-blue .opt-btn:nth-child(2) { background: #e0e7ff; border: 1.5px solid #a5b4fc; }
+  .theme-blue .opt-btn:nth-child(3) { background: #dff4ff; border: 1.5px solid #7dd3fc; }
+  .theme-blue .opt-btn:nth-child(4) { background: #e0f2fe; border: 1.5px solid #38bdf8; }
+
+  .theme-mint .opt-btn:nth-child(1) { background: #d1fae5; border: 1.5px solid #6ee7b7; }
+  .theme-mint .opt-btn:nth-child(2) { background: #ccfbf1; border: 1.5px solid #5eead4; }
+  .theme-mint .opt-btn:nth-child(3) { background: #dcfce7; border: 1.5px solid #86efac; }
+  .theme-mint .opt-btn:nth-child(4) { background: #ecfccb; border: 1.5px solid #a3e635; }
+
+  @media (prefers-color-scheme: dark) {
+    .theme-blue .opt-btn:nth-child(1) { background: rgba(37, 99, 235, 0.22); border-color: rgba(96, 165, 250, 0.42); }
+    .theme-blue .opt-btn:nth-child(2) { background: rgba(79, 70, 229, 0.22); border-color: rgba(129, 140, 248, 0.42); }
+    .theme-blue .opt-btn:nth-child(3) { background: rgba(2, 132, 199, 0.22); border-color: rgba(56, 189, 248, 0.42); }
+    .theme-blue .opt-btn:nth-child(4) { background: rgba(14, 165, 233, 0.22); border-color: rgba(56, 189, 248, 0.42); }
+    .theme-mint .opt-btn:nth-child(1) { background: rgba(5, 150, 105, 0.24); border-color: rgba(52, 211, 153, 0.42); }
+    .theme-mint .opt-btn:nth-child(2) { background: rgba(13, 148, 136, 0.24); border-color: rgba(45, 212, 191, 0.42); }
+    .theme-mint .opt-btn:nth-child(3) { background: rgba(22, 163, 74, 0.24); border-color: rgba(74, 222, 128, 0.42); }
+    .theme-mint .opt-btn:nth-child(4) { background: rgba(101, 163, 13, 0.24); border-color: rgba(163, 230, 53, 0.42); }
   }
 
-  /* Prompt Builder (Mission 2) */
-  .slot-group {
-    margin-bottom: 14px;
-  }
-  .slot-label {
-    font-size: 13px;
+  .opt-btn.correct {
+    background: #a7f3d0 !important;
+    border-color: #059669 !important;
+    color: #064e3b !important;
     font-weight: 700;
-    color: var(--accent);
-    margin-bottom: 6px;
   }
-  .chip-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  .opt-btn.wrong {
+    background: #fecaca !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
   }
-  .chip {
-    background: var(--surface-2);
-    border: 1.5px solid var(--border);
+
+  /* Mission 2 Colored Slot Boxes */
+  .slot-group {
+    border-radius: 15px;
+    padding: 11px 12px;
+    margin-bottom: 10px;
+  }
+  .slot-group.s0 { background: #ede9fe; border: 1.5px solid #c4b5fd; }
+  .slot-group.s1 { background: #e0e7ff; border: 1.5px solid #a5b4fc; }
+  .slot-group.s2 { background: #fce7f3; border: 1.5px solid #f9a8d4; }
+  .slot-group.s3 { background: #fef3c7; border: 1.5px solid #fcd34d; }
+  @media (prefers-color-scheme: dark) {
+    .slot-group.s0 { background: rgba(124, 58, 237, 0.22); border-color: rgba(167, 139, 250, 0.4); }
+    .slot-group.s1 { background: rgba(79, 70, 229, 0.22); border-color: rgba(129, 140, 248, 0.4); }
+    .slot-group.s2 { background: rgba(219, 39, 119, 0.20); border-color: rgba(244, 114, 182, 0.4); }
+    .slot-group.s3 { background: rgba(217, 119, 6, 0.22); border-color: rgba(251, 191, 36, 0.4); }
+  }
+
+  .slot-label {
+    font-size: 12.8px;
+    font-weight: 800;
     color: var(--text);
+    margin-bottom: 7px;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid rgba(109, 40, 217, 0.22);
     border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13.5px;
-    cursor: pointer;
+    padding: 7px 11px;
+    font-size: 13px;
     font-family: inherit;
+    color: #1e1b4b;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s ease;
+    word-break: keep-all;
     text-align: left;
   }
   .chip.active {
-    border-color: var(--accent);
-    background: rgba(244, 166, 52, 0.18);
-    font-weight: 600;
+    background: #6d28d9;
+    border-color: #6d28d9;
+    color: #ffffff;
+    font-weight: 700;
   }
 
+  .hint-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 13px;
+    background: var(--gold-soft);
+    border: 1.5px solid rgba(245, 158, 11, 0.45);
+    font-size: 13.2px;
+    color: var(--text);
+    display: none;
+    word-break: keep-all;
+  }
+  .hint-box.show { display: block; }
+
   .feedback {
-    margin-top: 16px;
-    padding: 13px 14px;
-    border-radius: 12px;
-    font-size: 14px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    font-size: 13.8px;
+    font-weight: 600;
     line-height: 1.5;
     display: none;
     word-break: keep-all;
   }
   .feedback.show { display: block; }
-  .feedback.ok {
-    background: rgba(91, 228, 168, 0.12);
-    border: 1px solid rgba(91, 228, 168, 0.45);
-    color: #d6fff0;
-  }
-  .feedback.err {
-    background: rgba(255, 107, 107, 0.12);
-    border: 1px solid rgba(255, 107, 107, 0.45);
-    color: #ffd9d9;
-  }
+  .feedback.ok { background: var(--ok-soft); border: 1.5px solid var(--ok); color: var(--text); }
+  .feedback.err { background: var(--danger-soft); border: 1.5px solid var(--danger); color: var(--text); }
 
   .card-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    margin-top: 18px;
+    margin-top: 15px;
   }
 
-  .hint-box {
-    margin-top: 12px;
-    padding: 11px 13px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px dashed var(--border);
-    font-size: 13.5px;
-    color: var(--text-muted);
-    display: none;
-  }
-  .hint-box.show { display: block; }
-
-  /* Success Screen */
-  .success-title {
-    font-family: 'Do Hyeon', 'Black Han Sans', 'Pretendard', sans-serif;
-    font-size: clamp(32px, 7vw, 44px);
-    text-align: center;
-    color: #ffd584;
-    margin: 0 0 8px;
-  }
-  .summary-list {
-    margin: 20px 0 24px;
+  /* Result & Grade */
+  .grade-badge {
+    width: 104px;
+    height: 104px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 14px 30px rgba(31, 61, 138, 0.22);
+    animation: floatSlow 3.2s ease-in-out infinite;
+  }
+  .grade-badge.grade-S { background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%); color: #451a03; }
+  .grade-badge.grade-A { background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); color: #ffffff; }
+  .grade-badge.grade-B { background: linear-gradient(135deg, #34d399 0%, #059669 100%); color: #ffffff; }
+  .grade-letter { font-family: 'Pretendard', sans-serif; font-weight: 900; font-size: 42px; line-height: 1; }
+  .grade-sub { font-size: 11px; font-weight: 800; margin-top: 2px; }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0 12px;
+  }
+  .stat-box { border-radius: 14px; padding: 9px 6px; text-align: center; }
+  .stat-box.st1 { background: #dbeafe; border: 1.5px solid #93c5fd; }
+  .stat-box.st2 { background: #ffe4e6; border: 1.5px solid #fda4af; }
+  .stat-box.st3 { background: #fef3c7; border: 1.5px solid #fcd34d; }
+  @media (prefers-color-scheme: dark) {
+    .stat-box.st1 { background: rgba(37, 99, 235, 0.25); border-color: rgba(96, 165, 250, 0.4); }
+    .stat-box.st2 { background: rgba(225, 29, 72, 0.22); border-color: rgba(251, 113, 133, 0.4); }
+    .stat-box.st3 { background: rgba(217, 119, 6, 0.24); border-color: rgba(251, 191, 36, 0.4); }
+  }
+  .stat-box .k { font-size: 11px; color: var(--text-muted); display: block; font-weight: 600; }
+  .stat-box .v { font-size: 14px; font-weight: 800; color: var(--text); }
+
+  .summary-list {
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
   }
   .summary-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 14px;
-    font-size: 14px;
+    border-radius: 14px;
+    padding: 10px 13px;
+    font-size: 13px;
+    color: var(--text);
     word-break: keep-all;
   }
-  .summary-item strong {
-    color: var(--ok);
-    display: block;
-    margin-bottom: 2px;
+  .summary-item.sm1 { background: #dbeafe; border: 1.5px solid #93c5fd; }
+  .summary-item.sm2 { background: #ede9fe; border: 1.5px solid #c4b5fd; }
+  .summary-item.sm3 { background: #d1fae5; border: 1.5px solid #6ee7b7; }
+  @media (prefers-color-scheme: dark) {
+    .summary-item.sm1 { background: rgba(37, 99, 235, 0.24); border-color: rgba(96, 165, 250, 0.4); }
+    .summary-item.sm2 { background: rgba(124, 58, 237, 0.24); border-color: rgba(167, 139, 250, 0.4); }
+    .summary-item.sm3 { background: rgba(5, 150, 105, 0.24); border-color: rgba(52, 211, 153, 0.4); }
   }
-  .center { text-align: center; }
+  .summary-item strong { display: block; margin-bottom: 2px; font-size: 13.5px; }
+
+  .rule-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    word-break: keep-all;
+  }
 </style>
 </head>
 <body>
@@ -428,195 +652,365 @@
 
   <!-- START SCREEN -->
   <section id="screen-start" class="screen active">
-    <div class="eyebrow">천안시청 스마트워커 · AI 보안 시스템 작동 중</div>
-    <div class="door-stage">
-      <div class="door-frame" id="start-door">
-        <div class="status-led"></div>
-        <div class="door-leaf left"></div>
-        <div class="door-leaf right"></div>
-        <div class="door-lock-pad">
-          <div class="door-lock-bar"></div>
-          <div class="door-lock-bar"></div>
-          <div class="door-lock-bar"></div>
+    <div class="hero-card">
+      <div class="hero-banner">✨ 천안시청 AI 스마트워커 실전</div>
+      <div class="hero-body">
+        <div class="illust-box">
+          <img src="hero-ai-lock.png" alt="AI 보안 자물쇠" style="width:100%; height:100%; object-fit:cover; border-radius:28px; box-shadow:0 12px 26px rgba(37,99,235,0.22); border:2px solid rgba(255,255,255,0.85);">
+        </div>
+
+        <h1 class="title">스마트 행정실의 비밀 코드</h1>
+        <p class="subtitle">
+          원하는 난이도를 골라 실무 AI 미션 3가지를 풀고<br>
+          <strong>S등급 스마트워커</strong>로 탈출해 보세요!
+        </p>
+
+        <div class="diff-list">
+          <button class="diff-card d-easy" id="btn-lvl-easy" onclick="startGame('easy')">
+            <div class="diff-left">
+              <div class="diff-name">🌱 1단계 · 초급</div>
+              <div class="diff-desc">개인정보 가리기 · 프롬프트 3요소 · 조례 팩트체크</div>
+            </div>
+            <div class="diff-right">
+              <span class="best-pill" id="best-easy" style="display:none;"></span>
+              <span class="diff-go" id="go-easy">→</span>
+            </div>
+          </button>
+
+          <button class="diff-card d-medium" id="btn-lvl-medium" onclick="startGame('medium')">
+            <div class="diff-left">
+              <div class="diff-name">🔥 2단계 · 중급</div>
+              <div class="diff-desc">사진·예산 보안 · 제약조건 4요소 · 예규 수치 함정</div>
+            </div>
+            <div class="diff-right">
+              <span class="best-pill" id="best-medium" style="display:none;"></span>
+              <span class="diff-go" id="go-medium">→</span>
+            </div>
+          </button>
+
+          <button class="diff-card d-hard" id="btn-lvl-hard" onclick="startGame('hard')">
+            <div class="diff-left">
+              <div class="diff-name">👑 3단계 · 고급</div>
+              <div class="diff-desc">복합 거버넌스 · 오류 방지 체인 · 논리/계산 모순</div>
+            </div>
+            <div class="diff-right">
+              <span class="best-pill" id="best-hard" style="display:none;"></span>
+              <span class="diff-go" id="go-hard">→</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="rule-mini">
+          🛡️ 오답 2회 시 잠금 실패 · <strong>S</strong>(무오답·무힌트) / <strong>A</strong>(무오답·힌트) / <strong>B</strong>(오답 1회)
         </div>
       </div>
-    </div>
-    <h1 class="title">스마트 행정실의 비밀 코드</h1>
-    <p class="subtitle">
-      AI 보안 시스템이 작동하면서 행정실 출입문이 잠겼습니다.<br>
-      실무 AI 활용 미션 3가지를 해결하고 행정실에서 탈출하세요.
-    </p>
-    <div class="meta-row">
-      <span>미션 <strong>3개</strong></span>
-      <span>예상 시간 <strong>5분 내외</strong></span>
-      <span>대상 <strong>천안시청 공무원</strong></span>
-    </div>
-    <div class="center">
-      <button class="btn-primary" id="btn-start">게임 시작</button>
     </div>
   </section>
 
   <!-- GAME SCREEN -->
   <section id="screen-game" class="screen">
     <div class="hud">
-      <div class="steps">
-        <div class="step-pill now" id="pill-1"></div>
-        <div class="step-pill" id="pill-2"></div>
-        <div class="step-pill" id="pill-3"></div>
+      <div class="step-tabs">
+        <button class="step-tab now" id="tab-1" onclick="jumpMission(1)">1.보안</button>
+        <button class="step-tab locked" id="tab-2" onclick="jumpMission(2)">2.조합</button>
+        <button class="step-tab locked" id="tab-3" onclick="jumpMission(3)">3.검증</button>
       </div>
-      <div class="timer" id="timer">00:00</div>
+      <div class="hud-right">
+        <div class="lvl-pill" id="lvl-pill">🌱초급</div>
+        <div class="life-pill" id="life-pill">🛡️2/2</div>
+        <div class="timer-pill" id="timer">00:00</div>
+      </div>
     </div>
 
     <!-- MISSION 1 -->
-    <div class="card" id="mission-1">
-      <span class="mission-badge">MISSION 1 / 3 · 보안 게이트</span>
-      <h2 class="mission-title">개인정보 유출 없이 AI에게 초안 맡기기</h2>
-      <p class="mission-desc">
-        민원 답변 초안을 생성형 AI에 맡기려는데 보안 경고가 울렸습니다.<br>
-        다음 중 <strong>AI 입력창에 그대로 넣어도 안전한 요청</strong>은 무엇일까요?
-      </p>
-      <div class="options" id="m1-options">
-        <button class="opt-btn" data-val="a">
-          ① "천안시 성정동 홍길동(850101-1234567, 010-1234-5678) 씨에게 보낼 지방세 체납 안내문 써 줘."
-        </button>
-        <button class="opt-btn" data-val="b">
-          ② "내부 비공개 감사 보고서 원문 전체를 붙여넣을 테니 핵심만 요약해 줘."
-        </button>
-        <button class="opt-btn" data-val="c">
-          ③ "지방세 체납 안내 공문 초안을 정중한 어조로 써 줘. 이름·연락처는 [성명], [연락처]로 비워 둬."
-        </button>
+    <div class="card theme-blue" id="mission-1">
+      <div class="card-header">
+        <div class="mission-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5V11C4 16.5 7.4 21.6 12 23C16.6 21.6 20 16.5 20 11V5L12 2Z" fill="rgba(255,255,255,0.25)" stroke="#FFFFFF" stroke-width="2"/>
+            <path d="M9 12L11 14L15 10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="mission-badge" id="m1-badge">MISSION 1 / 3 · 보안 게이트</span>
+          <h2 class="mission-title" id="m1-title"></h2>
+        </div>
       </div>
-      <div class="hint-box" id="hint-1">
-        힌트: 실명·주민등록번호·연락처 같은 개인정보와 비공개 내부 문서는 입력 전에 반드시 빼거나 [가명]으로 바꿔야 해요.
-      </div>
-      <div class="feedback" id="fb-1"></div>
-      <div class="card-actions">
-        <button class="btn-ghost" onclick="toggleHint(1)">힌트 보기</button>
-        <button class="btn-primary" id="next-1" style="display:none; padding:12px 22px; font-size:15px;" onclick="goMission(2)">다음 미션 →</button>
+      <div class="card-body">
+        <p class="mission-desc" id="m1-desc"></p>
+        <div class="options" id="m1-options"></div>
+        <div class="hint-box" id="hint-1"></div>
+        <div class="feedback" id="fb-1"></div>
+        <div class="card-actions">
+          <button class="btn-ghost" onclick="toggleHint(1)">💡 힌트 보기</button>
+          <button class="btn-primary" id="next-1" style="display:none; padding:11px 20px; font-size:14.5px;" onclick="goMission(2)">다음 미션 →</button>
+        </div>
       </div>
     </div>
 
     <!-- MISSION 2 -->
-    <div class="card" id="mission-2" style="display:none;">
-      <span class="mission-badge">MISSION 2 / 3 · 프롬프트 잠금장치</span>
-      <h2 class="mission-title">보고서 품질을 높이는 프롬프트 조립</h2>
-      <p class="mission-desc">
-        "천안시 소상공인 AI 교육 안내문 써 줘"라고만 썼더니 글이 너무 밋밋합니다.<br>
-        <strong>역할 · 핵심 조건 · 출력 형식</strong> 3가지를 가장 알맞게 골라 자물쇠를 여세요.
-      </p>
-
-      <div class="slot-group">
-        <div class="slot-label">1) AI의 역할 지정</div>
-        <div class="chip-row" data-slot="role">
-          <button class="chip" data-val="wrong1">아무나</button>
-          <button class="chip" data-val="ok">10년 차 지자체 홍보 담당자</button>
-          <button class="chip" data-val="wrong2">소설가</button>
+    <div class="card theme-purple" id="mission-2" style="display:none;">
+      <div class="card-header">
+        <div class="mission-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="8" height="7" rx="2" fill="rgba(255,255,255,0.28)" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="13" y="4" width="8" height="7" rx="2" fill="rgba(255,255,255,0.28)" stroke="#FFFFFF" stroke-width="2"/>
+            <rect x="3" y="13" width="18" height="7" rx="2" fill="rgba(255,255,255,0.28)" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="mission-badge" id="m2-badge">MISSION 2 / 3 · 프롬프트 잠금장치</span>
+          <h2 class="mission-title" id="m2-title"></h2>
         </div>
       </div>
-
-      <div class="slot-group">
-        <div class="slot-label">2) 대상과 핵심 내용</div>
-        <div class="chip-row" data-slot="context">
-          <button class="chip" data-val="ok">천안시 소상공인 대상 무료 AI 마케팅 교육 일정·신청방법</button>
-          <button class="chip" data-val="wrong1">대충 좋은 말만 길게</button>
+      <div class="card-body">
+        <p class="mission-desc" id="m2-desc"></p>
+        <div id="m2-slots"></div>
+        <div class="hint-box" id="hint-2"></div>
+        <div class="feedback" id="fb-2"></div>
+        <div class="card-actions">
+          <button class="btn-ghost" onclick="toggleHint(2)">💡 힌트 보기</button>
+          <button class="btn-primary" id="check-2" style="padding:11px 20px; font-size:14.5px;" onclick="checkMission2()">코드 확인</button>
+          <button class="btn-primary" id="next-2" style="display:none; padding:11px 20px; font-size:14.5px;" onclick="goMission(3)">마지막 미션 →</button>
         </div>
-      </div>
-
-      <div class="slot-group">
-        <div class="slot-label">3) 출력 형식</div>
-        <div class="chip-row" data-slot="format">
-          <button class="chip" data-val="wrong1">시(Poem) 3연</button>
-          <button class="chip" data-val="ok">보도자료 형식(제목·요약·본문·일정표)</button>
-        </div>
-      </div>
-
-      <div class="hint-box" id="hint-2">
-        힌트: 공무에 쓸 글은 '누구의 시선(홍보 담당자)'으로, '누구에게 무엇을(소상공인 교육 일정·신청법)' 알리는지, '어떤 틀(보도자료 형식)'로 뽑을지 짚어 주면 바로 쓸 수 있는 초안이 나와요.
-      </div>
-      <div class="feedback" id="fb-2"></div>
-      <div class="card-actions">
-        <button class="btn-ghost" onclick="toggleHint(2)">힌트 보기</button>
-        <button class="btn-primary" id="check-2" style="padding:12px 22px; font-size:15px;" onclick="checkMission2()">코드 확인</button>
-        <button class="btn-primary" id="next-2" style="display:none; padding:12px 22px; font-size:15px;" onclick="goMission(3)">마지막 미션 →</button>
       </div>
     </div>
 
     <!-- MISSION 3 -->
-    <div class="card" id="mission-3" style="display:none;">
-      <span class="mission-badge">MISSION 3 / 3 · 최종 팩트체크</span>
-      <h2 class="mission-title">AI의 그럴듯한 거짓말(할루시네이션) 찾기</h2>
-      <p class="mission-desc">
-        AI가 작성한 보고서 초안에 확인되지 않은 가짜 정보가 1개 섞여 있습니다.<br>
-        <strong>반드시 원문 확인이 필요한 의심 문장</strong>을 찾아내면 문이 열립니다!
-      </p>
-      <div class="options" id="m3-options">
-        <button class="opt-btn" data-val="a">
-          ① "생성형 AI는 입력한 조건에 맞춰 공문이나 보도자료 초안을 빠르게 정리해 줍니다."
-        </button>
-        <button class="opt-btn" data-val="b">
-          ② "2026년 천안시 조례 제9999호에 따라 모든 공무원은 연 100시간 AI 교육을 의무 이수해야 합니다."
-        </button>
-        <button class="opt-btn" data-val="c">
-          ③ "AI가 만든 초안을 대외 배포하기 전에는 담당자가 일정과 수치를 직접 검수해야 합니다."
-        </button>
+    <div class="card theme-mint" id="mission-3" style="display:none;">
+      <div class="card-header">
+        <div class="mission-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" fill="rgba(255,255,255,0.25)" stroke="#FFFFFF" stroke-width="2"/>
+            <path d="M16.5 16.5L21 21" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+            <path d="M11 8V11.5M11 14H11.01" stroke="#FEF08A" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="mission-badge" id="m3-badge">MISSION 3 / 3 · 최종 팩트체크</span>
+          <h2 class="mission-title" id="m3-title"></h2>
+        </div>
       </div>
-      <div class="hint-box" id="hint-3">
-        힌트: AI는 특정 '조례 번호', '법령 조항', '정확한 숫자'를 그럴듯하게 지어내는 경우가 많아요.
+      <div class="card-body">
+        <p class="mission-desc" id="m3-desc"></p>
+        <div class="options" id="m3-options"></div>
+        <div class="hint-box" id="hint-3"></div>
+        <div class="feedback" id="fb-3"></div>
+        <div class="card-actions">
+          <button class="btn-ghost" onclick="toggleHint(3)">💡 힌트 보기</button>
+          <button class="btn-primary" id="next-3" style="display:none; padding:11px 20px; font-size:14.5px;" onclick="finishGame()">출입문 열기 🔓</button>
+        </div>
       </div>
-      <div class="feedback" id="fb-3"></div>
-      <div class="card-actions">
-        <button class="btn-ghost" onclick="toggleHint(3)">힌트 보기</button>
-        <button class="btn-primary" id="next-3" style="display:none; padding:12px 22px; font-size:15px;" onclick="finishGame()">출입문 열기 🔓</button>
+    </div>
+  </section>
+
+  <!-- FAIL SCREEN -->
+  <section id="screen-fail" class="screen">
+    <div class="hero-card">
+      <div class="hero-banner" style="background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);">🚨 보안 시스템 잠금</div>
+      <div class="hero-body">
+        <div class="illust-box" style="width:120px; height:120px;">
+          <svg viewBox="0 0 140 140" width="100%" height="100%" fill="none">
+            <circle cx="70" cy="70" r="60" fill="#FEE2E2"/>
+            <path d="M70 28L36 42V68C36 91 50.5 111.5 70 118C89.5 111.5 104 91 104 68V42L70 28Z" fill="#EF4444" opacity="0.2" stroke="#EF4444" stroke-width="4"/>
+            <path d="M56 58L84 86M84 58L56 86" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="title">보안 인증에 실패했어요</h1>
+        <p class="subtitle">
+          오답이 2회 누적되어 행정실 출입문이 임시 잠겼습니다.<br>
+          기록을 초기화하고 다시 도전해 보세요!
+        </p>
+        <button class="btn-primary full" style="background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);" onclick="startGame(currentLevel)">같은 난이도 다시 시작 🔄</button>
+        <button class="btn-secondary" onclick="goHome()">난이도 선택으로 돌아가기</button>
       </div>
     </div>
   </section>
 
   <!-- SUCCESS SCREEN -->
   <section id="screen-success" class="screen">
-    <div class="door-stage">
-      <div class="door-frame" id="end-door">
-        <div class="status-led"></div>
-        <div class="door-leaf left"></div>
-        <div class="door-leaf right"></div>
-        <div class="door-lock-pad">
-          <div class="door-lock-bar"></div>
-          <div class="door-lock-bar"></div>
-          <div class="door-lock-bar"></div>
+    <div class="hero-card">
+      <div class="hero-banner" id="success-banner">🏆 미션 완료 리포트</div>
+      <div class="hero-body">
+        <div class="grade-badge grade-S" id="grade-badge">
+          <div class="grade-letter" id="grade-letter">S</div>
+          <div class="grade-sub" id="grade-sub">특급 스마트워커</div>
         </div>
-      </div>
-    </div>
-    <h1 class="success-title">탈출 성공!</h1>
-    <p class="subtitle" id="success-meta">
-      세 가지 AI 스마트워커 미션을 모두 해결하고 행정실을 빠져나왔습니다.
-    </p>
 
-    <div class="summary-list">
-      <div class="summary-item">
-        <strong>1. 개인정보 비식별화</strong>
-        실명·주민번호·연락처·비공개 문서는 입력 전 반드시 [가명] 처리하기
-      </div>
-      <div class="summary-item">
-        <strong>2. 프롬프트 3요소</strong>
-        역할 + 대상·맥락 + 출력 형식을 지정해 바로 쓰는 초안 만들기
-      </div>
-      <div class="summary-item">
-        <strong>3. 최종 팩트체크</strong>
-        조례 번호·수치·법령은 AI 말을 그대로 믿지 말고 원문 대조하기
-      </div>
-    </div>
+        <h1 class="title" style="margin-bottom:6px;">탈출 성공! 🎉</h1>
+        <p class="subtitle" id="success-meta" style="margin-bottom:12px;"></p>
 
-    <div class="center">
-      <button class="btn-primary" onclick="restartGame()">처음부터 다시 하기</button>
+        <div class="stat-row">
+          <div class="stat-box st1">
+            <span class="k">소요 시간</span>
+            <span class="v" id="stat-time">00:00</span>
+          </div>
+          <div class="stat-box st2">
+            <span class="k">오답 횟수</span>
+            <span class="v" id="stat-wrong">0회</span>
+          </div>
+          <div class="stat-box st3">
+            <span class="k">힌트 사용</span>
+            <span class="v" id="stat-hint">미사용</span>
+          </div>
+        </div>
+
+        <div class="rule-note">
+          * <strong>S</strong>(오답 0·무힌트) / <strong>A</strong>(오답 0·힌트) / <strong>B</strong>(오답 1회 이상) · 시간은 등급에 영향 없음
+        </div>
+
+        <div class="summary-list" id="summary-list"></div>
+
+        <button class="btn-primary full" id="btn-next-level" onclick="goNextLevel()">다음 단계 도전 →</button>
+        <button class="btn-secondary" onclick="startGame(currentLevel)">현재 단계 다시 풀기 🔄</button>
+        <button class="btn-secondary" onclick="goHome()">단계 선택으로 돌아가기 🧭</button>
+      </div>
     </div>
   </section>
 
 </div>
 
 <script>
+  const LEVELS = {
+    easy: {
+      badge: '🌱초급',
+      label: '🌱 초급 · 입문 실무',
+      m1: {
+        title: '개인정보 없이 AI에게 초안 맡기기',
+        desc: '민원 답변 초안을 생성형 AI에 맡기려는데 보안 경고가 떴어요.<br><strong>AI 입력창에 그대로 넣어도 안전한 요청</strong>을 골라 주세요.',
+        hint: '💡 <strong>힌트:</strong> 실명·주민등록번호·연락처 같은 개인정보와 비공개 내부 문서는 입력 전에 반드시 빼거나 [가명]으로 바꿔야 해요.',
+        options: [
+          { val: 'a', text: '① "천안시 성정동 홍길동(850101-1234567, 010-1234-5678) 씨에게 보낼 지방세 체납 안내문 써 줘."', err: '주민등록번호·실명·휴대폰번호를 그대로 넣으면 개인정보 유출 위험이 커져요.' },
+          { val: 'b', text: '② "내부 비공개 감사 보고서 원문 전체를 붙여넣을 테니 핵심만 요약해 줘."', err: '비공개 내부 감사 보고서 원문은 외부 AI 서버에 입력하면 안 돼요.' },
+          { val: 'c', ok: true, text: '③ "지방세 체납 안내 공문 초안을 정중한 어조로 써 줘. 이름·연락처는 [성명], [연락처]로 비워 둬."', okMsg: '정답입니다! 개인정보를 [성명], [연락처]처럼 비워 두고 요청하면 보안 위험 없이 초안을 받을 수 있어요.' }
+        ]
+      },
+      m2: {
+        title: '보고서 품질을 높이는 3요소 조립',
+        desc: '"소상공인 AI 교육 안내문 써 줘"라고만 쓰면 밋밋해요.<br><strong>역할 · 핵심 조건 · 출력 형식</strong>을 알맞게 조합해 자물쇠를 여세요.',
+        hint: '💡 <strong>힌트:</strong> 공무에 쓸 글은 누구의 시선(홍보 담당자)으로, 무엇을(교육 일정·신청법) 알리는지, 어떤 틀(보도자료)로 뽑을지 짚어 주면 바로 쓸 수 있어요.',
+        okMsg: '완벽한 조합입니다! 역할·대상과 핵심 내용·출력 형식을 갖추면 바로 보고에 쓸 만한 초안이 나옵니다.',
+        slots: [
+          { key: 'role', label: '1) AI의 역할 지정', chips: [{ val: 'w1', text: '아무나' }, { val: 'ok', text: '10년 차 지자체 홍보 담당자' }, { val: 'w2', text: '소설가' }] },
+          { key: 'ctx', label: '2) 대상과 핵심 내용', chips: [{ val: 'ok', text: '천안시 소상공인 대상 무료 AI 마케팅 교육 일정·신청방법' }, { val: 'w1', text: '대충 좋은 말만 길게' }] },
+          { key: 'fmt', label: '3) 출력 형식', chips: [{ val: 'w1', text: '시(Poem) 3연' }, { val: 'ok', text: '보도자료 형식(제목·요약·본문·일정표)' }] }
+        ]
+      },
+      m3: {
+        title: 'AI의 그럴듯한 거짓말 찾기',
+        desc: 'AI가 써 준 보고서에 확인되지 않은 가짜 정보가 1개 섞여 있어요.<br><strong>원문 확인이 꼭 필요한 의심 문장</strong>을 찾아내면 탈출합니다!',
+        hint: '💡 <strong>힌트:</strong> AI는 특정 조례 번호, 법령 조항, 정확한 숫자를 그럴듯하게 지어내는 경우가 많아요.',
+        options: [
+          { val: 'a', text: '① "생성형 AI는 입력한 조건에 맞춰 공문이나 보도자료 초안을 빠르게 정리해 줍니다."', err: '이 문장은 올바른 AI 활용 원칙이에요.' },
+          { val: 'b', ok: true, text: '② "2026년 천안시 조례 제9999호에 따라 모든 공무원은 연 100시간 AI 교육을 의무 이수해야 합니다."', okMsg: '정확해요! AI는 조례 번호나 의무 시간처럼 구체적인 숫자를 그럴듯하게 지어낼 수 있어 반드시 원문 확인이 필요합니다.' },
+          { val: 'c', text: '③ "AI가 만든 초안을 대외 배포하기 전에는 담당자가 일정과 수치를 직접 검수해야 합니다."', err: '이 문장은 올바른 AI 활용 원칙이에요.' }
+        ]
+      },
+      summary: [
+        ['1. 개인정보 비식별화', '실명·주민번호·연락처·비공개 문서는 입력 전 [가명] 처리하기'],
+        ['2. 프롬프트 3요소', '역할 + 대상·맥락 + 출력 형식을 지정해 바로 쓰는 초안 만들기'],
+        ['3. 최종 팩트체크', '조례 번호·수치·법령은 AI 말을 믿지 말고 원문 대조하기']
+      ]
+    },
+
+    medium: {
+      badge: '🔥중급',
+      label: '🔥 중급 · 실전 응용',
+      m1: {
+        title: '행사 사진·예산안 AI 활용 보안 판단',
+        desc: '부서에서 현장 사진 편집과 내년 예산표 구조 정리에 AI를 쓰려 합니다.<br><strong>보안·초상권 문제없이 안전한 요청</strong>을 고르세요.',
+        hint: '💡 <strong>힌트:</strong> 시민 얼굴이 나온 원본 사진이나 실제 미확정 예산 수치는 외부 AI에 그대로 올리면 안 되지만, 가상 수치와 문서 구조만 맡기는 것은 안전해요.',
+        options: [
+          { val: 'a', text: '① "행사장 시민 20명 얼굴이 선명히 나온 원본 사진을 AI에 올려 배경만 흐리게 바꿔 달라고 한다."', err: '시민 얼굴이 담긴 원본 사진을 외부 AI 서버에 올리면 초상권·개인정보 유출 우려가 커요.' },
+          { val: 'b', text: '② "미확정 내부 예산안 엑셀 전체(부서별 실제 금액·계약업체명 포함)를 넣어 요약본을 만든다."', err: '비공개 예산 세부 내역과 계약업체명은 외부 AI에 입력하면 안 돼요.' },
+          { val: 'c', ok: true, text: '③ "실제 금액과 업체명은 [금액 A], [업체 B] 같은 가상 값으로 바꾼 뒤 예산 보고서 표 틀만 짜 달라고 한다."', okMsg: '정답입니다! 민감 수치는 가상 값으로 치환하고 구조·표 형식만 AI에게 맡기면 실무에 안전하게 활용할 수 있어요.' },
+          { val: 'd', text: '④ "민원인의 이름만 지우고 휴대폰번호 뒤 4자리와 상세 집주소는 남겨 둔 채 민원 분류를 시킨다."', err: '상세 주소와 전화번호 일부만으로도 개인을 식별할 수 있어 비식별화가 불완전해요.' }
+        ]
+      },
+      m2: {
+        title: '할루시네이션을 막는 4요소 프롬프트 조립',
+        desc: '중요한 국비 공모사업 요약 보고서입니다. AI가 없는 내용을 지어내지 못하도록<br><strong>역할 · 근거 범위 · 금지 제약 · 출력 형식</strong> 4가지를 정확히 조립하세요.',
+        hint: '💡 <strong>힌트:</strong> AI에게 "모르면 지어내지 말고 [확인 필요]로 표시하라"는 제약조건을 주면 거짓 답변을 크게 줄일 수 있어요.',
+        okMsg: '훌륭해요! 근거 범위와 "모르면 [확인 필요] 표시" 제약을 걸어 주면 공무 보고서에서 AI의 추측을 막을 수 있습니다.',
+        slots: [
+          { key: 'role', label: '1) 역할', chips: [{ val: 'ok', text: '지방자치단체 정책기획 실무자' }, { val: 'w1', text: '창의적인 카피라이터' }] },
+          { key: 'scope', label: '2) 근거 범위', chips: [{ val: 'w1', text: '인터넷에서 네가 아는 최신 사례까지 모두 포함해' }, { val: 'ok', text: '아래 첨부한 공고문 텍스트 내용 안에서만' }] },
+          { key: 'rule', label: '3) 금지 제약', chips: [{ val: 'ok', text: '문서에 없는 수치·일정은 추측하지 말고 [확인 필요]로 표기' }, { val: 'w1', text: '빈칸이 있으면 자연스럽게 적당한 숫자로 채워 줘' }] },
+          { key: 'fmt', label: '4) 출력 형식', chips: [{ val: 'w1', text: '자유로운 수필 형태' }, { val: 'ok', text: '지원자격·예산·마감일 3열 비교표' }] }
+        ]
+      },
+      m3: {
+        title: '그럴듯한 예규·지원금 함정 팩트체크',
+        desc: 'AI가 작성한 보도자료 초안 4개 문장 중,<br><strong>담당자가 반드시 원문을 대조해 걸러내야 할 위험 문장</strong>은 무엇일까요?',
+        hint: '💡 <strong>힌트:</strong> 공문서 초안에서 "예규 제2025-88호", "별도 신청 없이 자동 지급"처럼 구체적 규정 번호와 파격적 행정 절차가 함께 나오면 반드시 의심해야 해요.',
+        options: [
+          { val: 'a', text: '① "천안시는 지역 소상공인의 디지털 역량 강화를 위해 단계별 실무 교육을 운영할 계획입니다."', err: '일반적인 추진 방향 서술로, 문맥상 허위 규정 조항이 보이지 않아요.' },
+          { val: 'b', text: '② "교육 과정은 기초 활용반과 업무 자동화반으로 나뉘어 순차적으로 안내될 예정입니다."', err: '일반적인 운영 구성 안내입니다. 구체적 규정·수치 함정을 찾아보세요.' },
+          { val: 'c', ok: true, text: '③ "행정안전부 예규 제2025-88호에 의거, 관내 모든 소상공인에게 별도 신청 없이 1인당 300만 원이 자동 지급됩니다."', okMsg: '정확히 짚었어요! 존재 여부가 불확실한 예규 번호와 "별도 신청 없이 300만 원 자동 지급" 같은 내용은 전형적인 AI 할루시네이션입니다.' },
+          { val: 'd', text: '④ "세부 일정과 장소는 확정 후 시 누리집 공지사항을 통해 별도 안내할 예정입니다."', err: '표준적인 안내 문구예요. 법령·금액이 섞인 의심 문장을 다시 찾아보세요.' }
+        ]
+      },
+      summary: [
+        ['1. 사진·예산 비식별화', '원본 얼굴·실제 예산은 가리고 [가상 값]으로 구조만 맡기기'],
+        ['2. 근거·제약 조건', '문서 범위 고정 + 모르는 내용은 [확인 필요] 표기 지시하기'],
+        ['3. 예규·지원금 검증', '그럴듯한 예규 번호와 자동 지급 문구는 원문 대조 필수']
+      ]
+    },
+
+    hard: {
+      badge: '👑고급',
+      label: '👑 고급 · 행정 마스터',
+      m1: {
+        title: '복합 AI 거버넌스 · 책임 원칙 판단',
+        desc: '천안시청 부서 내 생성형 AI 활용 지침을 점검 중입니다.<br>다음 중 <strong>보안·저작권·최종 책임 원칙에 모두 부합하는 유일한 업무 방식</strong>은?',
+        hint: '💡 <strong>힌트:</strong> 사내 계정 여부, 비식별화, 외부 유료 저작물 복제 금지, 그리고 "최종 검토·책임은 담당 공무원에게 있다"는 원칙을 모두 따져 보세요.',
+        options: [
+          { val: 'a', text: '① "보안 서약에 동의한 유료 AI 계정이니 민원인 실명과 대외비 문서를 그대로 입력해 답변을 확정·발송한다."', err: '유료 계정이라도 대외비·개인정보 입력은 기관 보안 지침 위반이며, 담당자 검수 없는 확정·발송도 위험해요.' },
+          { val: 'b', text: '② "AI가 생성한 이미지와 글은 저작권 문제가 전혀 없으므로 출처나 사실 확인 없이 시 공식 홍보물에 바로 게시한다."', err: 'AI 생성물도 기존 저작물 침해·허위 정보 위험이 있어 사실 확인과 검수가 필수예요.' },
+          { val: 'c', ok: true, text: '③ "대외비·개인정보를 제외한 조건만 입력해 초안을 받고, 통계·법령은 원문 대조 후 담당자 책임 아래 최종 수정·결재한다."', okMsg: '완벽합니다! 비식별화·대외비 제외, 원문 대조, 그리고 담당자의 최종 책임 원칙까지 3박자를 모두 지켰어요.' },
+          { val: 'd', text: '④ "AI가 써 준 문장에서 오류가 발견되면 AI 서비스 제공사가 행정 책임을 지도록 공문 하단에 AI 작성 문구를 넣는다."', err: '공문의 대외적·행정적 책임은 AI가 아닌 작성·결재 기관과 담당자에게 있습니다.' }
+        ]
+      },
+      m2: {
+        title: '고난도 다단계 검증 프롬프트 설계',
+        desc: '시의회 답변 자료를 준비하는 고난도 프롬프트입니다.<br><strong>전문가 역할 · 입력 통제 · 자가 검증 규칙 · 산출물 구조</strong> 4가지를 빈틈없이 조립하세요.',
+        hint: '💡 <strong>힌트:</strong> 단순 요약이 아니라, "근거 문장 번호를 함께 달고 불확실한 부분은 보류 목록으로 분리"하도록 설계해야 실무 결재에 쓸 수 있어요.',
+        okMsg: '마스터 수준의 프롬프트입니다! 근거 인용과 불확실 항목 분리 규칙까지 넣으면 결재용 자료의 신뢰도가 확 올라갑니다.',
+        slots: [
+          { key: 'role', label: '1) 전문가 페르소나', chips: [{ val: 'w1', text: '유머 감각 있는 방송 작가' }, { val: 'ok', text: '지방행정·예산 감사 대응 보좌관' }] },
+          { key: 'ctrl', label: '2) 입력 데이터 통제', chips: [{ val: 'ok', text: '제공된 공식 통계표와 조례 발췌본만 근거로 사용' }, { val: 'w1', text: '유사 타 지자체 평균치를 추정해서 보완' }] },
+          { key: 'verify', label: '3) 자가 검증 규칙', chips: [{ val: 'w1', text: '문장이 매끄럽게 이어지도록 애매한 수치는 반올림 생략' }, { val: 'ok', text: '모든 수치 옆에 근거 문단 번호를 달고, 불확실 항목은 별도 분리' }] },
+          { key: 'out', label: '4) 최종 산출물 구조', chips: [{ val: 'ok', text: '핵심 답변(3줄) → 근거 요약표 → 추가 확인 필요 목록' }, { val: 'w1', text: '장문 에세이 한 편' }] }
+        ]
+      },
+      m3: {
+        title: '논리 모순 · 산출 합계 · 허위 조항 찾기',
+        desc: 'AI가 만든 지원사업 검토 보고서 4개 단락 중,<br><strong>법령 오류 · 계산 모순 · 절차 모순이 교묘하게 섞인 단락</strong>을 찾아내세요!',
+        hint: '💡 <strong>힌트:</strong> 앞부분의 신청 조건과 뒷부분의 지급 방식이 서로 부딪히는지, 그리고 숫자 덧셈·조문 번호가 맞는지 꼼꼼히 계산해 보세요.',
+        options: [
+          { val: 'a', text: '① "본 사업은 관내 중소기업 20개사를 대상으로 맞춤형 컨설팅을 지원하며, 상·하반기 각 10개사씩 분할 선정합니다."', err: '20개사 = 상반기 10개사 + 하반기 10개사로 논리와 수치가 일치합니다.' },
+          { val: 'b', text: '② "참여 기업은 사업 종료 후 30일 이내에 결과보고서와 지출 증빙 서류를 담당 부서에 제출해야 합니다."', err: '보조금·지원사업 정산 절차에 부합하는 일반적인 문장입니다.' },
+          { val: 'c', ok: true, text: '③ "지방자치법 제999조에 따라 사전 심사 합격 기업만 지원하나, 예산 1,200만 원과 800만 원을 합한 총 2,200만 원은 신청 없이 일괄 지급합니다."', okMsg: '날카로우세요! ① 존재 않는 조문(제999조), ② 계산 오류(1,200+800=2,000만 원인데 2,200만 원), ③ 사전 심사 vs 신청 없이 일괄 지급이라는 논리 모순까지 3가지 오류를 모두 잡았습니다!' },
+          { val: 'd', text: '④ "선정 결과는 심사위원회 의결을 거쳐 개별 통보하며, 부적격 사유가 확인되면 선정을 취소할 수 있습니다."', err: '행정 절차상 타당한 검토 문장입니다. 숫자와 앞뒤 모순이 있는 단락을 다시 살펴보세요.' }
+        ]
+      },
+      summary: [
+        ['1. AI 거버넌스 책임', '대외비 제외·원문 대조·담당자 최종 책임 원칙 지키기'],
+        ['2. 자가 검증 프롬프트', '근거 문단 인용 + 불확실 항목 별도 분리 규칙 설계하기'],
+        ['3. 복합 오류 감별', '법령 조문·산출 합계·앞뒤 절차 모순까지 3중 팩트체크']
+      ]
+    }
+  };
+
+  let currentLevel = 'easy';
   let startTime = 0;
   let timerId = null;
   let hintsUsed = 0;
-  const m2Pick = { role: null, context: null, format: null };
+  let wrongCount = 0;
+  let maxUnlocked = 1;
+  let currentMission = 1;
+  const solved = { 1: false, 2: false, 3: false };
+  const m2Pick = {};
 
   function beep(freq, dur, type = 'sine') {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -641,6 +1035,31 @@
     document.getElementById(id).classList.add('active');
   }
 
+  function refreshBestBadges() {
+    ['easy', 'medium', 'hard'].forEach(lv => {
+      const g = localStorage.getItem('cheonan_ai_escape_best_' + lv);
+      const el = document.getElementById('best-' + lv);
+      if (g) {
+        el.textContent = '최고 ' + g + '등급';
+        el.style.display = 'inline-block';
+      } else {
+        el.style.display = 'none';
+      }
+    });
+  }
+
+  function goNextLevel() {
+    if (currentLevel === 'easy') startGame('medium');
+    else if (currentLevel === 'medium') startGame('hard');
+    else startGame('easy');
+  }
+
+  function goHome() {
+    clearInterval(timerId);
+    refreshBestBadges();
+    showScreen('screen-start');
+  }
+
   function updateTimer() {
     const sec = Math.floor((Date.now() - startTime) / 1000);
     const m = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -648,15 +1067,155 @@
     document.getElementById('timer').textContent = m + ':' + s;
   }
 
-  document.getElementById('btn-start').addEventListener('click', () => {
+  function updateLife() {
+    const left = Math.max(0, 2 - wrongCount);
+    document.getElementById('life-pill').textContent = '🛡️' + left + '/2';
+  }
+
+  function recordWrong(fbEl, msg) {
+    wrongCount++;
+    updateLife();
+    beep(220, 0.18, 'triangle');
+    if (wrongCount >= 2) {
+      clearInterval(timerId);
+      setTimeout(() => showScreen('screen-fail'), 420);
+      return true;
+    }
+    fbEl.className = 'feedback show err';
+    fbEl.textContent = msg + ' (남은 기회 1회 — 다음 오답 시 처음부터 다시 시작해야 해요)';
+    return false;
+  }
+
+  function renderLevel(lv) {
+    const data = LEVELS[lv];
+    document.getElementById('lvl-pill').textContent = data.badge;
+
+    // Mission 1
+    document.getElementById('m1-title').textContent = data.m1.title;
+    document.getElementById('m1-desc').innerHTML = data.m1.desc;
+    document.getElementById('hint-1').innerHTML = data.m1.hint;
+    const m1Wrap = document.getElementById('m1-options');
+    m1Wrap.innerHTML = '';
+    data.m1.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => {
+        if (solved[1]) return;
+        const fb = document.getElementById('fb-1');
+        m1Wrap.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+        if (opt.ok) {
+          solved[1] = true;
+          btn.classList.add('correct');
+          beep(660, 0.15);
+          fb.className = 'feedback show ok';
+          fb.textContent = opt.okMsg;
+          document.getElementById('next-1').style.display = 'inline-flex';
+          renderTabs();
+        } else {
+          btn.classList.add('wrong');
+          recordWrong(fb, opt.err);
+        }
+      });
+      m1Wrap.appendChild(btn);
+    });
+
+    // Mission 2
+    document.getElementById('m2-title').textContent = data.m2.title;
+    document.getElementById('m2-desc').innerHTML = data.m2.desc;
+    document.getElementById('hint-2').innerHTML = data.m2.hint;
+    const m2Slots = document.getElementById('m2-slots');
+    m2Slots.innerHTML = '';
+    Object.keys(m2Pick).forEach(k => delete m2Pick[k]);
+    data.m2.slots.forEach((slot, idx) => {
+      m2Pick[slot.key] = null;
+      const grp = document.createElement('div');
+      grp.className = 'slot-group s' + idx;
+      const lbl = document.createElement('div');
+      lbl.className = 'slot-label';
+      lbl.textContent = slot.label;
+      const row = document.createElement('div');
+      row.className = 'chip-row';
+      slot.chips.forEach(ch => {
+        const b = document.createElement('button');
+        b.className = 'chip';
+        b.textContent = ch.text;
+        b.addEventListener('click', () => {
+          if (solved[2]) return;
+          beep(440, 0.06);
+          row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+          b.classList.add('active');
+          m2Pick[slot.key] = ch.val;
+        });
+        row.appendChild(b);
+      });
+      grp.appendChild(lbl);
+      grp.appendChild(row);
+      m2Slots.appendChild(grp);
+    });
+
+    // Mission 3
+    document.getElementById('m3-title').textContent = data.m3.title;
+    document.getElementById('m3-desc').innerHTML = data.m3.desc;
+    document.getElementById('hint-3').innerHTML = data.m3.hint;
+    const m3Wrap = document.getElementById('m3-options');
+    m3Wrap.innerHTML = '';
+    data.m3.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'opt-btn';
+      btn.textContent = opt.text;
+      btn.addEventListener('click', () => {
+        if (solved[3]) return;
+        const fb = document.getElementById('fb-3');
+        m3Wrap.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+        if (opt.ok) {
+          solved[3] = true;
+          btn.classList.add('correct');
+          beep(820, 0.18);
+          fb.className = 'feedback show ok';
+          fb.textContent = opt.okMsg;
+          document.getElementById('next-3').style.display = 'inline-flex';
+          renderTabs();
+        } else {
+          btn.classList.add('wrong');
+          recordWrong(fb, opt.err);
+        }
+      });
+      m3Wrap.appendChild(btn);
+    });
+  }
+
+  function startGame(lv) {
+    currentLevel = lv;
+    clearInterval(timerId);
+    hintsUsed = 0;
+    wrongCount = 0;
+    maxUnlocked = 1;
+    currentMission = 1;
+    solved[1] = solved[2] = solved[3] = false;
+    localStorage.setItem('cheonan_ai_escape_hints', '0');
+
+    renderLevel(lv);
+
+    [1, 2, 3].forEach(i => {
+      const fb = document.getElementById('fb-' + i);
+      fb.className = 'feedback';
+      fb.textContent = '';
+      document.getElementById('hint-' + i).classList.remove('show');
+    });
+    document.getElementById('next-1').style.display = 'none';
+    document.getElementById('next-2').style.display = 'none';
+    document.getElementById('check-2').style.display = 'inline-flex';
+    document.getElementById('next-3').style.display = 'none';
+
     beep(520, 0.12);
     startTime = Date.now();
-    clearInterval(timerId);
     timerId = setInterval(updateTimer, 500);
     updateTimer();
+    updateLife();
     goMission(1);
     showScreen('screen-game');
-  });
+  }
 
   function toggleHint(n) {
     const box = document.getElementById('hint-' + n);
@@ -667,125 +1226,115 @@
     }
   }
 
+  function renderTabs() {
+    [1, 2, 3].forEach(i => {
+      const tab = document.getElementById('tab-' + i);
+      tab.classList.remove('now', 'done', 'locked');
+      if (i === currentMission) tab.classList.add('now');
+      else if (solved[i]) tab.classList.add('done');
+      else if (i > maxUnlocked) tab.classList.add('locked');
+    });
+  }
+
+  function jumpMission(n) {
+    if (n > maxUnlocked) return;
+    goMission(n);
+  }
+
   function goMission(n) {
+    currentMission = n;
+    if (n > maxUnlocked) maxUnlocked = n;
     [1, 2, 3].forEach(i => {
       document.getElementById('mission-' + i).style.display = (i === n) ? 'block' : 'none';
-      const pill = document.getElementById('pill-' + i);
-      pill.classList.remove('now', 'done');
-      if (i < n) pill.classList.add('done');
-      if (i === n) pill.classList.add('now');
     });
+    renderTabs();
   }
-
-  // Mission 1
-  document.querySelectorAll('#m1-options .opt-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const val = btn.dataset.val;
-      const fb = document.getElementById('fb-1');
-      document.querySelectorAll('#m1-options .opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
-      if (val === 'c') {
-        btn.classList.add('correct');
-        beep(660, 0.15);
-        fb.className = 'feedback show ok';
-        fb.textContent = '정답입니다! 개인정보를 [성명], [연락처]처럼 비워 두고 요청하면 보안 위험 없이 초안을 받을 수 있어요.';
-        document.getElementById('next-1').style.display = 'inline-flex';
-      } else {
-        btn.classList.add('wrong');
-        beep(220, 0.18, 'triangle');
-        fb.className = 'feedback show err';
-        fb.textContent = val === 'a'
-          ? '주민등록번호·실명·휴대폰번호를 그대로 넣으면 개인정보 유출 위험이 커져요. 다른 보기를 골라 보세요.'
-          : '비공개 내부 감사 보고서 원문은 외부 AI 서버에 입력하면 안 돼요. 안전한 요청을 골라 보세요.';
-      }
-    });
-  });
-
-  // Mission 2 chips
-  document.querySelectorAll('#mission-2 .chip-row').forEach(row => {
-    const slot = row.dataset.slot;
-    row.querySelectorAll('.chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        beep(440, 0.06);
-        row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        m2Pick[slot] = chip.dataset.val;
-      });
-    });
-  });
 
   function checkMission2() {
+    if (solved[2]) return;
+    const data = LEVELS[currentLevel].m2;
     const fb = document.getElementById('fb-2');
-    if (!m2Pick.role || !m2Pick.context || !m2Pick.format) {
+    const keys = data.slots.map(s => s.key);
+    if (keys.some(k => !m2Pick[k])) {
       fb.className = 'feedback show err';
-      fb.textContent = '1, 2, 3번 항목을 모두 하나씩 선택해 주세요.';
+      fb.textContent = '모든 항목을 하나씩 선택해 주세요.';
       return;
     }
-    if (m2Pick.role === 'ok' && m2Pick.context === 'ok' && m2Pick.format === 'ok') {
+    if (keys.every(k => m2Pick[k] === 'ok')) {
+      solved[2] = true;
       beep(740, 0.16);
       fb.className = 'feedback show ok';
-      fb.textContent = '완벽한 조합입니다! 역할·대상과 핵심 내용·출력 형식을 갖추면 바로 보고에 쓸 만한 초안이 나옵니다.';
+      fb.textContent = data.okMsg;
       document.getElementById('check-2').style.display = 'none';
       document.getElementById('next-2').style.display = 'inline-flex';
+      renderTabs();
     } else {
-      beep(220, 0.18, 'triangle');
-      fb.className = 'feedback show err';
-      fb.textContent = '공문서·보도자료 목적에 맞지 않는 조건이 섞여 있어요. 3가지를 다시 확인해 보세요.';
+      recordWrong(fb, '공무·검증 목적에 맞지 않는 조건이 섞여 있어요. 다시 조합해 보세요.');
     }
   }
-
-  // Mission 3
-  document.querySelectorAll('#m3-options .opt-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const val = btn.dataset.val;
-      const fb = document.getElementById('fb-3');
-      document.querySelectorAll('#m3-options .opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
-      if (val === 'b') {
-        btn.classList.add('correct');
-        beep(820, 0.18);
-        fb.className = 'feedback show ok';
-        fb.textContent = '정확해요! AI는 조례 번호나 의무 시간처럼 구체적인 숫자를 그럴듯하게 지어낼 수 있어 반드시 원문 확인이 필요합니다.';
-        document.getElementById('next-3').style.display = 'inline-flex';
-        document.getElementById('pill-3').classList.remove('now');
-        document.getElementById('pill-3').classList.add('done');
-      } else {
-        btn.classList.add('wrong');
-        beep(220, 0.18, 'triangle');
-        fb.className = 'feedback show err';
-        fb.textContent = '이 문장은 올바른 AI 활용 원칙이에요. 출처가 의심스러운 구체적 조례·수치를 찾아보세요.';
-      }
-    });
-  });
 
   function finishGame() {
     clearInterval(timerId);
+    const data = LEVELS[currentLevel];
     const elapsed = document.getElementById('timer').textContent;
+    let grade = 'B';
+    let sub = '성실한 스마트워커';
+    if (wrongCount === 0 && hintsUsed === 0) {
+      grade = 'S';
+      sub = '특급 스마트워커';
+    } else if (wrongCount === 0 && hintsUsed > 0) {
+      grade = 'A';
+      sub = '우수 스마트워커';
+    }
+
+    const rank = { S: 3, A: 2, B: 1 };
+    const prev = localStorage.getItem('cheonan_ai_escape_best_' + currentLevel);
+    if (!prev || rank[grade] > (rank[prev] || 0)) {
+      localStorage.setItem('cheonan_ai_escape_best_' + currentLevel, grade);
+    }
+
+    document.getElementById('success-banner').textContent = '🏆 ' + data.label + ' 완료 리포트';
+    document.getElementById('success-meta').textContent = data.label + ' 미션 3가지를 모두 해결했습니다!';
+
+    const badge = document.getElementById('grade-badge');
+    badge.className = 'grade-badge grade-' + grade;
+    document.getElementById('grade-letter').textContent = grade;
+    document.getElementById('grade-sub').textContent = sub;
+
+    document.getElementById('stat-time').textContent = elapsed;
+    document.getElementById('stat-wrong').textContent = wrongCount + '회';
+    document.getElementById('stat-hint').textContent = hintsUsed > 0 ? hintsUsed + '회 사용' : '미사용';
+
+    const sumWrap = document.getElementById('summary-list');
+    sumWrap.innerHTML = '';
+    data.summary.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'summary-item sm' + (idx + 1);
+      div.innerHTML = '<strong>' + item[0] + '</strong>' + item[1];
+      sumWrap.appendChild(div);
+    });
+
     localStorage.setItem('cheonan_ai_escape_last_time', elapsed);
-    document.getElementById('success-meta').textContent =
-      `클리어 시간 ${elapsed} · 힌트 ${hintsUsed}회 사용 — 천안시청 AI 스마트워커 과정을 모두 통과했습니다!`;
+    localStorage.setItem('cheonan_ai_escape_last_grade', grade);
+
+    const nextBtn = document.getElementById('btn-next-level');
+    if (currentLevel === 'easy') {
+      nextBtn.textContent = '🔥 다음 단계: 2단계 중급으로 넘어가기 →';
+      nextBtn.style.background = 'linear-gradient(135deg, #ea580c 0%, #f59e0b 100%)';
+    } else if (currentLevel === 'medium') {
+      nextBtn.textContent = '👑 마지막 단계: 3단계 고급으로 넘어가기 →';
+      nextBtn.style.background = 'linear-gradient(135deg, #6d28d9 0%, #8b5cf6 100%)';
+    } else {
+      nextBtn.textContent = '🏆 전 단계 마스터! 1단계 초급부터 다시 도전';
+      nextBtn.style.background = 'linear-gradient(135deg, #059669 0%, #2563eb 100%)';
+    }
+
     showScreen('screen-success');
-    const door = document.getElementById('end-door');
-    door.classList.remove('open');
-    setTimeout(() => {
-      door.classList.add('open');
-      beep(587, 0.12);
-      setTimeout(() => beep(880, 0.25), 140);
-    }, 250);
+    beep(587, 0.12);
+    setTimeout(() => beep(880, 0.25), 140);
   }
 
-  function restartGame() {
-    hintsUsed = 0;
-    m2Pick.role = m2Pick.context = m2Pick.format = null;
-    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
-    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-    document.querySelectorAll('.feedback').forEach(f => { f.className = 'feedback'; f.textContent = ''; });
-    document.querySelectorAll('.hint-box').forEach(h => h.classList.remove('show'));
-    document.getElementById('next-1').style.display = 'none';
-    document.getElementById('next-2').style.display = 'none';
-    document.getElementById('check-2').style.display = 'inline-flex';
-    document.getElementById('next-3').style.display = 'none';
-    document.getElementById('end-door').classList.remove('open');
-    showScreen('screen-start');
-  }
+  refreshBestBadges();
 </script>
 </body>
 </html>
