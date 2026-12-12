@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>스마트 행정실의 비밀 코드</title>
+<meta property="og:title" content="스마트 행정실의 비밀 코드 · 천안시청 AI 스마트워커 방탈출">
+<meta property="og:description" content="실무 AI 활용 미션 3가지를 해결하고 행정실에서 탈출하세요.">
+<style>
+  :root {
+    --bg: #081e22;
+    --bg-grid: rgba(45, 130, 140, 0.14);
+    --surface: #0e2c32;
+    --surface-2: #123840;
+    --border: rgba(86, 185, 196, 0.25);
+    --text: #eef7f8;
+    --text-muted: #9bc0c5;
+    --accent: #f4a634;
+    --accent-hover: #ffb84d;
+    --accent-text: #111b1d;
+    --ok: #5be4a8;
+    --danger: #ff6b6b;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 40px 40px;
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+    line-height: 1.5;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 20px calc(36px + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .eyebrow {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  /* Door SVG Stage */
+  .door-stage {
+    width: 196px;
+    height: 230px;
+    margin: 0 auto 22px;
+    position: relative;
+  }
+
+  .door-frame {
+    width: 100%;
+    height: 100%;
+    border: 2px solid rgba(118, 200, 210, 0.45);
+    border-radius: 14px;
+    background: #061316;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(32, 118, 128, 0.2);
+  }
+
+  .door-leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    background: linear-gradient(180deg, #16444c 0%, #0e3036 100%);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .door-leaf.left {
+    left: 0;
+    border-right: 1px solid rgba(120, 210, 220, 0.3);
+  }
+  .door-leaf.right {
+    right: 0;
+    border-left: 1px solid rgba(120, 210, 220, 0.3);
+  }
+
+  .door-frame.open .door-leaf.left {
+    transform: translateX(-92%);
+  }
+  .door-frame.open .door-leaf.right {
+    transform: translateX(92%);
+  }
+
+  .door-lock-pad {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 44px;
+    border-radius: 7px;
+    background: #0a2024;
+    border: 1.5px solid rgba(120, 210, 220, 0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    z-index: 2;
+    transition: opacity 0.4s ease;
+  }
+  .door-frame.open .door-lock-pad {
+    opacity: 0;
+  }
+  .door-lock-bar {
+    width: 12px;
+    height: 2px;
+    background: rgba(155, 192, 197, 0.65);
+    border-radius: 2px;
+  }
+
+  .status-led {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent), 0 0 28px rgba(244, 166, 52, 0.6);
+    z-index: 3;
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+  }
+  .door-frame.open .status-led {
+    background: var(--ok);
+    box-shadow: 0 0 16px var(--ok), 0 0 32px rgba(91, 228, 168, 0.75);
+  }
+
+  h1.title {
+    font-family: 'Do Hyeon', 'Black Han Sans', 'Pretendard', sans-serif;
+    font-size: clamp(30px, 6.5vw, 42px);
+    text-align: center;
+    margin: 0 0 12px;
+    letter-spacing: -0.01em;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .subtitle {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    margin: 0 auto 22px;
+    max-width: 440px;
+    word-break: keep-all;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px 22px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .meta-row strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 34px;
+    font-size: 16.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin: 0 auto;
+    transition: transform 0.12s ease, background 0.15s ease;
+    font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+  /* Screen switching */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Progress header */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .steps {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-pill {
+    flex: 1;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    transition: background 0.3s ease;
+  }
+  .step-pill.done { background: var(--ok); }
+  .step-pill.now { background: var(--accent); }
+
+  .timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface);
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  /* Mission Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 18px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .mission-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(244, 166, 52, 0.14);
+    border: 1px solid rgba(244, 166, 52, 0.35);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .mission-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    word-break: keep-all;
+  }
+
+  .mission-desc {
+    font-size: 14.5px;
+    color: var(--text-muted);
+    margin: 0 0 18px;
+    word-break: keep-all;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .opt-btn {
+    text-align: left;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 15px;
+    color: var(--text);
+    font-size: 14.5px;
+    line-height: 1.5;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    font-family: inherit;
+    word-break: keep-all;
+  }
+  .opt-btn:hover { border-color: rgba(244, 166, 52, 0.65); }
+  .opt-btn:active { transform: scale(0.99); }
+  .opt-btn.selected {
+    border-color: var(--accent);
+    background: rgba(244, 166, 52, 0.14);
+  }
+  .opt-btn.correct {
+    border-color: var(--ok);
+    background: rgba(91, 228, 168, 0.14);
+  }
+  .opt-btn.wrong {
+    border-color: var(--danger);
+    background: rgba(255, 107, 107, 0.14);
+  }
+
+  /* Prompt Builder (Mission 2) */
+  .slot-group {
+    margin-bottom: 14px;
+  }
+  .slot-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+  .chip.active {
+    border-color: var(--accent);
+    background: rgba(244, 166, 52, 0.18);
+    font-weight: 600;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+    word-break: keep-all;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok {
+    background: rgba(91, 228, 168, 0.12);
+    border: 1px solid rgba(91, 228, 168, 0.45);
+    color: #d6fff0;
+  }
+  .feedback.err {
+    background: rgba(255, 107, 107, 0.12);
+    border: 1px solid rgba(255, 107, 107, 0.45);
+    color: #ffd9d9;
+  }
+
+  .card-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .hint-box {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px dashed var(--border);
+    font-size: 13.5px;
+    color: var(--text-muted);
+    display: none;
+  }
+  .hint-box.show { display: block; }
+
+  /* Success Screen */
+  .success-title {
+    font-family: 'Do Hyeon', 'Black Han Sans', 'Pretendard', sans-serif;
+    font-size: clamp(32px, 7vw, 44px);
+    text-align: center;
+    color: #ffd584;
+    margin: 0 0 8px;
+  }
+  .summary-list {
+    margin: 20px 0 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .summary-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    word-break: keep-all;
+  }
+  .summary-item strong {
+    color: var(--ok);
+    display: block;
+    margin-bottom: 2px;
+  }
+  .center { text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START SCREEN -->
+  <section id="screen-start" class="screen active">
+    <div class="eyebrow">천안시청 스마트워커 · AI 보안 시스템 작동 중</div>
+    <div class="door-stage">
+      <div class="door-frame" id="start-door">
+        <div class="status-led"></div>
+        <div class="door-leaf left"></div>
+        <div class="door-leaf right"></div>
+        <div class="door-lock-pad">
+          <div class="door-lock-bar"></div>
+          <div class="door-lock-bar"></div>
+          <div class="door-lock-bar"></div>
+        </div>
+      </div>
+    </div>
+    <h1 class="title">스마트 행정실의 비밀 코드</h1>
+    <p class="subtitle">
+      AI 보안 시스템이 작동하면서 행정실 출입문이 잠겼습니다.<br>
+      실무 AI 활용 미션 3가지를 해결하고 행정실에서 탈출하세요.
+    </p>
+    <div class="meta-row">
+      <span>미션 <strong>3개</strong></span>
+      <span>예상 시간 <strong>5분 내외</strong></span>
+      <span>대상 <strong>천안시청 공무원</strong></span>
+    </div>
+    <div class="center">
+      <button class="btn-primary" id="btn-start">게임 시작</button>
+    </div>
+  </section>
+
+  <!-- GAME SCREEN -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <div class="steps">
+        <div class="step-pill now" id="pill-1"></div>
+        <div class="step-pill" id="pill-2"></div>
+        <div class="step-pill" id="pill-3"></div>
+      </div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+
+    <!-- MISSION 1 -->
+    <div class="card" id="mission-1">
+      <span class="mission-badge">MISSION 1 / 3 · 보안 게이트</span>
+      <h2 class="mission-title">개인정보 유출 없이 AI에게 초안 맡기기</h2>
+      <p class="mission-desc">
+        민원 답변 초안을 생성형 AI에 맡기려는데 보안 경고가 울렸습니다.<br>
+        다음 중 <strong>AI 입력창에 그대로 넣어도 안전한 요청</strong>은 무엇일까요?
+      </p>
+      <div class="options" id="m1-options">
+        <button class="opt-btn" data-val="a">
+          ① "천안시 성정동 홍길동(850101-1234567, 010-1234-5678) 씨에게 보낼 지방세 체납 안내문 써 줘."
+        </button>
+        <button class="opt-btn" data-val="b">
+          ② "내부 비공개 감사 보고서 원문 전체를 붙여넣을 테니 핵심만 요약해 줘."
+        </button>
+        <button class="opt-btn" data-val="c">
+          ③ "지방세 체납 안내 공문 초안을 정중한 어조로 써 줘. 이름·연락처는 [성명], [연락처]로 비워 둬."
+        </button>
+      </div>
+      <div class="hint-box" id="hint-1">
+        힌트: 실명·주민등록번호·연락처 같은 개인정보와 비공개 내부 문서는 입력 전에 반드시 빼거나 [가명]으로 바꿔야 해요.
+      </div>
+      <div class="feedback" id="fb-1"></div>
+      <div class="card-actions">
+        <button class="btn-ghost" onclick="toggleHint(1)">힌트 보기</button>
+        <button class="btn-primary" id="next-1" style="display:none; padding:12px 22px; font-size:15px;" onclick="goMission(2)">다음 미션 →</button>
+      </div>
+    </div>
+
+    <!-- MISSION 2 -->
+    <div class="card" id="mission-2" style="display:none;">
+      <span class="mission-badge">MISSION 2 / 3 · 프롬프트 잠금장치</span>
+      <h2 class="mission-title">보고서 품질을 높이는 프롬프트 조립</h2>
+      <p class="mission-desc">
+        "천안시 소상공인 AI 교육 안내문 써 줘"라고만 썼더니 글이 너무 밋밋합니다.<br>
+        <strong>역할 · 핵심 조건 · 출력 형식</strong> 3가지를 가장 알맞게 골라 자물쇠를 여세요.
+      </p>
+
+      <div class="slot-group">
+        <div class="slot-label">1) AI의 역할 지정</div>
+        <div class="chip-row" data-slot="role">
+          <button class="chip" data-val="wrong1">아무나</button>
+          <button class="chip" data-val="ok">10년 차 지자체 홍보 담당자</button>
+          <button class="chip" data-val="wrong2">소설가</button>
+        </div>
+      </div>
+
+      <div class="slot-group">
+        <div class="slot-label">2) 대상과 핵심 내용</div>
+        <div class="chip-row" data-slot="context">
+          <button class="chip" data-val="ok">천안시 소상공인 대상 무료 AI 마케팅 교육 일정·신청방법</button>
+          <button class="chip" data-val="wrong1">대충 좋은 말만 길게</button>
+        </div>
+      </div>
+
+      <div class="slot-group">
+        <div class="slot-label">3) 출력 형식</div>
+        <div class="chip-row" data-slot="format">
+          <button class="chip" data-val="wrong1">시(Poem) 3연</button>
+          <button class="chip" data-val="ok">보도자료 형식(제목·요약·본문·일정표)</button>
+        </div>
+      </div>
+
+      <div class="hint-box" id="hint-2">
+        힌트: 공무에 쓸 글은 '누구의 시선(홍보 담당자)'으로, '누구에게 무엇을(소상공인 교육 일정·신청법)' 알리는지, '어떤 틀(보도자료 형식)'로 뽑을지 짚어 주면 바로 쓸 수 있는 초안이 나와요.
+      </div>
+      <div class="feedback" id="fb-2"></div>
+      <div class="card-actions">
+        <button class="btn-ghost" onclick="toggleHint(2)">힌트 보기</button>
+        <button class="btn-primary" id="check-2" style="padding:12px 22px; font-size:15px;" onclick="checkMission2()">코드 확인</button>
+        <button class="btn-primary" id="next-2" style="display:none; padding:12px 22px; font-size:15px;" onclick="goMission(3)">마지막 미션 →</button>
+      </div>
+    </div>
+
+    <!-- MISSION 3 -->
+    <div class="card" id="mission-3" style="display:none;">
+      <span class="mission-badge">MISSION 3 / 3 · 최종 팩트체크</span>
+      <h2 class="mission-title">AI의 그럴듯한 거짓말(할루시네이션) 찾기</h2>
+      <p class="mission-desc">
+        AI가 작성한 보고서 초안에 확인되지 않은 가짜 정보가 1개 섞여 있습니다.<br>
+        <strong>반드시 원문 확인이 필요한 의심 문장</strong>을 찾아내면 문이 열립니다!
+      </p>
+      <div class="options" id="m3-options">
+        <button class="opt-btn" data-val="a">
+          ① "생성형 AI는 입력한 조건에 맞춰 공문이나 보도자료 초안을 빠르게 정리해 줍니다."
+        </button>
+        <button class="opt-btn" data-val="b">
+          ② "2026년 천안시 조례 제9999호에 따라 모든 공무원은 연 100시간 AI 교육을 의무 이수해야 합니다."
+        </button>
+        <button class="opt-btn" data-val="c">
+          ③ "AI가 만든 초안을 대외 배포하기 전에는 담당자가 일정과 수치를 직접 검수해야 합니다."
+        </button>
+      </div>
+      <div class="hint-box" id="hint-3">
+        힌트: AI는 특정 '조례 번호', '법령 조항', '정확한 숫자'를 그럴듯하게 지어내는 경우가 많아요.
+      </div>
+      <div class="feedback" id="fb-3"></div>
+      <div class="card-actions">
+        <button class="btn-ghost" onclick="toggleHint(3)">힌트 보기</button>
+        <button class="btn-primary" id="next-3" style="display:none; padding:12px 22px; font-size:15px;" onclick="finishGame()">출입문 열기 🔓</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUCCESS SCREEN -->
+  <section id="screen-success" class="screen">
+    <div class="door-stage">
+      <div class="door-frame" id="end-door">
+        <div class="status-led"></div>
+        <div class="door-leaf left"></div>
+        <div class="door-leaf right"></div>
+        <div class="door-lock-pad">
+          <div class="door-lock-bar"></div>
+          <div class="door-lock-bar"></div>
+          <div class="door-lock-bar"></div>
+        </div>
+      </div>
+    </div>
+    <h1 class="success-title">탈출 성공!</h1>
+    <p class="subtitle" id="success-meta">
+      세 가지 AI 스마트워커 미션을 모두 해결하고 행정실을 빠져나왔습니다.
+    </p>
+
+    <div class="summary-list">
+      <div class="summary-item">
+        <strong>1. 개인정보 비식별화</strong>
+        실명·주민번호·연락처·비공개 문서는 입력 전 반드시 [가명] 처리하기
+      </div>
+      <div class="summary-item">
+        <strong>2. 프롬프트 3요소</strong>
+        역할 + 대상·맥락 + 출력 형식을 지정해 바로 쓰는 초안 만들기
+      </div>
+      <div class="summary-item">
+        <strong>3. 최종 팩트체크</strong>
+        조례 번호·수치·법령은 AI 말을 그대로 믿지 말고 원문 대조하기
+      </div>
+    </div>
+
+    <div class="center">
+      <button class="btn-primary" onclick="restartGame()">처음부터 다시 하기</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  let startTime = 0;
+  let timerId = null;
+  let hintsUsed = 0;
+  const m2Pick = { role: null, context: null, format: null };
+
+  function beep(freq, dur, type = 'sine') {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function updateTimer() {
+    const sec = Math.floor((Date.now() - startTime) / 1000);
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    document.getElementById('timer').textContent = m + ':' + s;
+  }
+
+  document.getElementById('btn-start').addEventListener('click', () => {
+    beep(520, 0.12);
+    startTime = Date.now();
+    clearInterval(timerId);
+    timerId = setInterval(updateTimer, 500);
+    updateTimer();
+    goMission(1);
+    showScreen('screen-game');
+  });
+
+  function toggleHint(n) {
+    const box = document.getElementById('hint-' + n);
+    if (!box.classList.contains('show')) {
+      box.classList.add('show');
+      hintsUsed++;
+      localStorage.setItem('cheonan_ai_escape_hints', String(hintsUsed));
+    }
+  }
+
+  function goMission(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById('mission-' + i).style.display = (i === n) ? 'block' : 'none';
+      const pill = document.getElementById('pill-' + i);
+      pill.classList.remove('now', 'done');
+      if (i < n) pill.classList.add('done');
+      if (i === n) pill.classList.add('now');
+    });
+  }
+
+  // Mission 1
+  document.querySelectorAll('#m1-options .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      const fb = document.getElementById('fb-1');
+      document.querySelectorAll('#m1-options .opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+      if (val === 'c') {
+        btn.classList.add('correct');
+        beep(660, 0.15);
+        fb.className = 'feedback show ok';
+        fb.textContent = '정답입니다! 개인정보를 [성명], [연락처]처럼 비워 두고 요청하면 보안 위험 없이 초안을 받을 수 있어요.';
+        document.getElementById('next-1').style.display = 'inline-flex';
+      } else {
+        btn.classList.add('wrong');
+        beep(220, 0.18, 'triangle');
+        fb.className = 'feedback show err';
+        fb.textContent = val === 'a'
+          ? '주민등록번호·실명·휴대폰번호를 그대로 넣으면 개인정보 유출 위험이 커져요. 다른 보기를 골라 보세요.'
+          : '비공개 내부 감사 보고서 원문은 외부 AI 서버에 입력하면 안 돼요. 안전한 요청을 골라 보세요.';
+      }
+    });
+  });
+
+  // Mission 2 chips
+  document.querySelectorAll('#mission-2 .chip-row').forEach(row => {
+    const slot = row.dataset.slot;
+    row.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        beep(440, 0.06);
+        row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        m2Pick[slot] = chip.dataset.val;
+      });
+    });
+  });
+
+  function checkMission2() {
+    const fb = document.getElementById('fb-2');
+    if (!m2Pick.role || !m2Pick.context || !m2Pick.format) {
+      fb.className = 'feedback show err';
+      fb.textContent = '1, 2, 3번 항목을 모두 하나씩 선택해 주세요.';
+      return;
+    }
+    if (m2Pick.role === 'ok' && m2Pick.context === 'ok' && m2Pick.format === 'ok') {
+      beep(740, 0.16);
+      fb.className = 'feedback show ok';
+      fb.textContent = '완벽한 조합입니다! 역할·대상과 핵심 내용·출력 형식을 갖추면 바로 보고에 쓸 만한 초안이 나옵니다.';
+      document.getElementById('check-2').style.display = 'none';
+      document.getElementById('next-2').style.display = 'inline-flex';
+    } else {
+      beep(220, 0.18, 'triangle');
+      fb.className = 'feedback show err';
+      fb.textContent = '공문서·보도자료 목적에 맞지 않는 조건이 섞여 있어요. 3가지를 다시 확인해 보세요.';
+    }
+  }
+
+  // Mission 3
+  document.querySelectorAll('#m3-options .opt-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.val;
+      const fb = document.getElementById('fb-3');
+      document.querySelectorAll('#m3-options .opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+      if (val === 'b') {
+        btn.classList.add('correct');
+        beep(820, 0.18);
+        fb.className = 'feedback show ok';
+        fb.textContent = '정확해요! AI는 조례 번호나 의무 시간처럼 구체적인 숫자를 그럴듯하게 지어낼 수 있어 반드시 원문 확인이 필요합니다.';
+        document.getElementById('next-3').style.display = 'inline-flex';
+        document.getElementById('pill-3').classList.remove('now');
+        document.getElementById('pill-3').classList.add('done');
+      } else {
+        btn.classList.add('wrong');
+        beep(220, 0.18, 'triangle');
+        fb.className = 'feedback show err';
+        fb.textContent = '이 문장은 올바른 AI 활용 원칙이에요. 출처가 의심스러운 구체적 조례·수치를 찾아보세요.';
+      }
+    });
+  });
+
+  function finishGame() {
+    clearInterval(timerId);
+    const elapsed = document.getElementById('timer').textContent;
+    localStorage.setItem('cheonan_ai_escape_last_time', elapsed);
+    document.getElementById('success-meta').textContent =
+      `클리어 시간 ${elapsed} · 힌트 ${hintsUsed}회 사용 — 천안시청 AI 스마트워커 과정을 모두 통과했습니다!`;
+    showScreen('screen-success');
+    const door = document.getElementById('end-door');
+    door.classList.remove('open');
+    setTimeout(() => {
+      door.classList.add('open');
+      beep(587, 0.12);
+      setTimeout(() => beep(880, 0.25), 140);
+    }, 250);
+  }
+
+  function restartGame() {
+    hintsUsed = 0;
+    m2Pick.role = m2Pick.context = m2Pick.format = null;
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.feedback').forEach(f => { f.className = 'feedback'; f.textContent = ''; });
+    document.querySelectorAll('.hint-box').forEach(h => h.classList.remove('show'));
+    document.getElementById('next-1').style.display = 'none';
+    document.getElementById('next-2').style.display = 'none';
+    document.getElementById('check-2').style.display = 'inline-flex';
+    document.getElementById('next-3').style.display = 'none';
+    document.getElementById('end-door').classList.remove('open');
+    showScreen('screen-start');
+  }
+</script>
+</body>
+</html>
